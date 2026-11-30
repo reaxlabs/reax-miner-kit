@@ -107,10 +107,8 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
   That is what lets us send more real customer traffic to miners.
 - **What it earns.** GPU-hours with a valid TEE verdict count **1.5x** toward your pot share, from the moment validators
   send scored pot traffic to the attested node itself. We confirm that start in #92; there is no date until then.
-- **When it becomes required.** On **Monday 30 November** we check every listed model's open global pot. If every one has
-  at least **two TEE operators** (a valid verdict and at least one full GPU unit in that pot), TEE is required in every pot
-  from **Thursday 3 December 2026**. If even one model falls short, TEE stays a bonus everywhere and we name the missing
-  models and the next check date in #92 on 30 November.
+- **Current Global status.** TEE stays optional on 3 December because none of the listed models meets the two-operator
+  threshold. The next coverage check is 7 December. See the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Hardware.** RTX PRO 6000 Blackwell Server Edition, H100, H200 or B200 with confidential computing on. Proven end to end:
   AMD SEV-SNP (EPYC Turin) with RTX PRO 6000 on a Verda confidential VM.
 - **How to join (about 15 minutes for the T1 level).** Rent a confidential VM, install the node stack and the attestation
@@ -124,7 +122,7 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
 |---|---|---|
 | Who | anyone, permissionless | operators under contract (operator agreement) |
 | Where | anywhere; a global TEE node needs **no** EU site | EU sites only; data stays in the EU |
-| TEE | optional now (1.5× once validators send scored pot traffic to the attested node); required from 3 Dec if the 30 Nov check passes | required |
+| TEE | optional on 3 Dec; next coverage check 7 Dec; 1.5× after scored traffic reaches attested pot nodes and the start is confirmed in #92 | required |
 | Answer check | answers must match the pinned reference exactly | our answer test (answer quality instead of bit-identical answers), so as many parallel requests as the hardware answers correctly |
 | Pay | share of the model's pot (see How you are paid) | per verified, attested GPU-hour at the rate set by the operator agreement |
 | Bonuses | pioneer bonus, TEE 1.5x | contracted hourly rate only |
@@ -139,8 +137,8 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 | Start (announced at least 24 hours ahead). See the [paid start update](#paid-start-update). | Pots open for models with passed reference checks and a released miner configuration. More models join after both checks. |
 | First 7 days after the start | Today's pools are paid only what the pots do not pay out, never more than today. Then they end. |
 | Once validators send scored pot traffic to attested nodes (confirmed in #92) | TEE units count 1.5x. |
-| Monday 30 November 2026 | TEE check: at least two TEE operators in every listed model's open global pot? All or nothing. |
-| Thursday 3 December 2026 | TEE required in every pot, only if the 30 November check passed. |
+| Global TEE status | TEE stays optional on 3 December because none of the listed models meets the two-operator threshold. See the [#92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259). |
+| Next coverage check | 7 December; the result will be posted in #92. |
 | Any time | New models can be added without notice. Removing a model is announced at least 24 hours ahead, and its pot pays during that time. |
 
 ## Questions miners asked
@@ -173,8 +171,9 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 - **Is one RTX PRO 6000 Server Edition a full unit?** It is a 96 GB-class GPU. Whether it is a full unit is measured: if it
   reaches reference speed in our probes, yes; if slower, its cap shrinks in proportion.
 - **Does a global TEE node have to be in the EU?** No. Only the EU layer requires EU sites.
-- **How exactly does the 30 November check work?** All or nothing over the open global pots: every listed model needs at
-  least two TEE operators, each with a valid verdict and one full GPU unit in that pot. Otherwise TEE stays a bonus.
+- **What is the Global TEE status on 3 December?** TEE stays optional because none of the listed models meets the
+  two-operator threshold. The next coverage check is 7 December. The separate 1.5× multiplier starts only after validators
+  send scored traffic to attested pot nodes and we confirm the start in #92. Read the [30 November outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Is there a limit on TEE onboarding?** No fixed limit; nodes are registered in the order they arrive.
 - **Where is the TEE scored?** Inside the confidential VM, through the endpoint your hotkey commits on chain. WireGuard to
   our gateway is only needed for EU-layer serving.
@@ -207,16 +206,14 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 9. **Start.** The validator release with the pots starts at a time announced in #92 at least 24 hours ahead. See the
    [paid start update](#paid-start-update). A model opens once the paid release is active, its reference check passes
    and the corresponding miner release is available.
-10. **TEE for all inference mining.** TEE (confidential computing with attestation) becomes the standard in every pot,
-    global and EU. GPU-hours with a valid TEE attestation count 1.5x toward your pot share as soon as validators send
-    scored pot traffic to the attested node itself; we confirm that start in #92. Global TEE nodes have no EU location
-    requirement; only the EU layer (rule 8) requires EU sites. From **Thursday 3 December 2026**, TEE is required in
-    every pot if, on **Monday 30 November**, every listed model has at least two TEE operators in its open global pot.
-    A TEE operator counts for a pot when it has a valid verdict and at least one full GPU unit in that pot. The check is
-    all-or-nothing: if even one model falls short, TEE stays a bonus everywhere, and we name the missing models and the
-    next check date in #92 on 30 November. There is no fixed onboarding limit; TEE nodes are registered in the order
-    they arrive. TEE-capable GPUs: RTX PRO 6000 Server Edition, H100, H200 or B200 with confidential computing on. Setup
-    notes for TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md). The EU layer already requires a TEE (rule 8).
+10. **TEE for all inference mining.** Global TEE stays optional on 3 December because none of the listed models meets
+    the two-operator threshold. The next coverage check is 7 December; see the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+    GPU-hours with a valid TEE attestation count 1.5x toward your pot share only after validators send scored pot traffic
+    to the attested node itself and we confirm the start in #92. Global TEE nodes have no EU location requirement; only
+    the EU layer (rule 8) requires EU sites. A TEE operator counts for a pot when it has a valid verdict and at least one
+    full GPU unit in that pot. There is no fixed onboarding limit; nodes are registered in the order they arrive.
+    TEE-capable GPUs: RTX PRO 6000 Server Edition, H100, H200 or B200 with confidential computing on. Setup notes for
+    TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md). The EU layer already requires a TEE (rule 8).
 
 
 
