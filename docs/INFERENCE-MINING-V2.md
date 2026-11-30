@@ -1,6 +1,6 @@
 # Inference mining v2
 
-**Rules version 1.2, announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The change takes effect after its 24-hour notice period.
+**Rules version 1.2, announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The 50 % payout cap starts when paid mining v2 opens. The separate paid-opening announcement will be posted in #92 at least 24 hours beforehand.
 
 ## Paid start update
 
@@ -221,7 +221,7 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
    [paid start update](#paid-start-update). A model opens once the paid release is active, its reference check passes
    and the corresponding miner release is available.
 10. **TEE for all inference mining.** Global TEE stays optional on 3 December because none of the listed models meets
-    the two-operator threshold. The next coverage check is 7 December; see the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+    the threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The next coverage check is 7 December; see the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
     GPU-hours with a valid TEE attestation count 1.5x toward your pot share only after validators send scored pot traffic
     to the attested node itself and we confirm the start in #92. Global TEE nodes have no EU location requirement; only
     the EU layer (rule 8) requires EU sites. A TEE operator counts for a pot when it has a valid verdict and at least one
