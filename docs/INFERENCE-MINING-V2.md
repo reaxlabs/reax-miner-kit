@@ -1,13 +1,12 @@
 # Inference mining v2
 
-**Rules version 1.1, 25 November 2026.** Same rules as version 1.0, rewritten so they read clearly at first sight, with
-worked examples and answers to the questions miners have asked. No rule changed. The binding wording is in
-[The rules in full](#the-rules-in-full-binding-text); the sections before it explain it. These rules describe the planned
-validator release; its start is announced at least 24 hours ahead.
+**Rules version 1.2, announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The 50 % payout cap starts when paid mining v2 opens. The separate paid-opening announcement will be posted in #92 at least 24 hours beforehand.
 
 ## Paid start update
 
-Keep your current setup. The existing pools and payouts continue at their current rates. The current target is Tuesday, 1 December 2026 at 14:00 UTC, subject to the verification checks passing. See the [live mining rules](https://reax.co/mining/v2/) for the current status.
+The paid opening will be announced in #92 at least 24 hours ahead. Keep your current setup until the opening is confirmed.
+The existing pools continue at their current rates until the paid opening. Their seven-day transition starts at the
+actual opening. See the [live mining rules](https://reax.co/mining/v2/) for the current status.
 
 ## What you mine
 
@@ -39,7 +38,7 @@ later real customer requests. You are paid for verified serving capacity in that
    capacity in the pot. Capacity is measured as today: secret reference answers, surprise load probes that hit all hotkeys
    of the pot at the same moment, and a strike resets you to zero. In global pots an answer must match the pinned reference
    exactly.
-4. **Your pay = pot budget x your share, but never more than the cap** (see Pots and caps).
+4. **Base pay = pot budget x your share, limited by your base cap.** Total pay, including the pioneer bonus, is capped at 50 % of each pot per operator.
 
 Money a pot cannot pay out (no operator yet, or above someone's cap) is **not** handed to other miners or other pots.
 During the first 7 days it goes to today's pools; after that it is burned. Rewards are variable subnet emissions and can
@@ -49,46 +48,55 @@ be zero. Nothing already earned is taken away.
 
 - **Operator** = everything that shares a coldkey, a /24 network or a multi-node gateway. Several hotkeys or coldkeys on
   one /24 are one operator.
-- **One operator gets at most 50 % of a pot.** This is why every model pays a second and a third operator: we want
-  redundancy, at least two independent operators per model.
-- **Only a full GPU unit earns the full 50 %.** A full unit = one GPU of the model's class running at reference speed in our
-  probes. With less, the cap shrinks in proportion: 0.4 units can earn at most 20 % of the pot.
+- **One operator gets at most 50 % of a pot, including the pioneer bonus and across all linked hotkeys.** This leaves room for independent operators to earn from the same pot.
+- **Base pay reaches the full 50 % cap only at one full GPU unit or more.** A full unit means one GPU of the model's class running at reference speed in our probes. At 0.4 units, base pay is capped at 20 % of the pot.
 - **The cap is per pot.** One operator can hold up to 50 % in each pot it serves.
 - **Pioneer bonus.** On a newly listed model (or one that had no operator for 7 days), the 1st, 2nd and 3rd operator that
   qualifies with at least one full unit gets +50 %, +25 % and +12.5 % on its pay. Each bonus falls in a straight line to 0
-  within 48 hours of that operator's own qualification. It is paid on top of the cap, from the pot's unpaid budget. Once per
-  coldkey per model; at most one bonus round per model every 30 days.
+  within 48 hours of that operator's own qualification. The extra payment is limited by the unpaid pot budget and the room under the operator's 50 % total ceiling. If the unpaid balance cannot cover all eligible extras, they shrink proportionally. Base payments are preserved. Once per coldkey per model; at most one bonus round per model every 30 days.
+
+## Illustrative pot budgets
+
+For 12 listed global models the weights add up to **7.63** (six 96 GB models, one 48 GB, two 24 GB, two
+16 GB, one CPU; mammoth-1 is EU-only and not counted). The examples below show budgets per 1,000 alpha of miner
+emissions, before the cap, the pioneer bonus and any EU-layer pay. Pay starts only after the reference checks and the confirmed launch.
+
+| Pot | Budget per 1,000 alpha of miner emissions | Share of all miner emissions |
+|---|---|---|
+| d3, Karpo Decision 31B, Clef 27B (96 GB, each) | 450 x 1.0 / 7.63 = **59.0** | 5.90 % |
+| Blink v0.3 (48 GB) | 450 x 0.6 / 7.63 = **35.4** | 3.54 % |
+| Torchcast Decision 4B (16 GB) | 450 x 0.15 / 7.63 = **8.8** | 0.88 % |
+
+A listed pot that has not opened keeps its budget unpaid. It does not raise any open pot's budget. During the first 7
+days after launch it goes to today's pools (never more than today), after that it is burned. The worked examples below use the same 7.63.
 
 ## Worked examples (in alpha, not prices)
 
 All examples count **alpha per 1,000 alpha of miner emissions**: whatever the subnet emits to miners, 450 of every 1,000
-go to the inference pots. They assume all 13 global pots in the model list are listed (weights add up to 8.63: seven
+go to the inference pots. They use the 12 global pots in the model list (weights add up to 7.63: six
 96 GB models, one 48 GB, two 24 GB, two 16 GB, one CPU) and no EU-layer pay. EU-layer pay comes out of the same 45 % and
 makes every pot slightly smaller.
 
 | Pot | Budget per 1,000 alpha of miner emissions |
 |---|---|
-| a 96 GB model (e.g. d3) | 450 x 1.0 / 8.63 = **52.1** |
-| the 48 GB model (Blink) | 450 x 0.6 / 8.63 = **31.3** |
-| a 24 GB model (e.g. elephant-1) | 450 x 0.35 / 8.63 = **18.3** |
-| a 16 GB model (e.g. Kev 4B) | 450 x 0.15 / 8.63 = **7.8** |
-| the CPU model (Laya) | 450 x 0.03 / 8.63 = **1.6** |
+| a 96 GB model (e.g. d3) | 450 x 1.0 / 7.63 = **59.0** |
+| the 48 GB model (Blink) | 450 x 0.6 / 7.63 = **35.4** |
+| a 24 GB model (e.g. elephant-1) | 450 x 0.35 / 7.63 = **20.6** |
+| a 16 GB model (e.g. Kev 4B) | 450 x 0.15 / 7.63 = **8.8** |
+| the CPU model (Laya) | 450 x 0.03 / 7.63 = **1.8** |
 
-**Example A, two operators and the cap.** In the d3 pot (52.1), operator A has 3 full units and operator B has 1.
-A's share is 75 %, capped at 50 %: **26.1**. B's share is 25 %: **13.0**. The remaining 13.0 is not paid to A or B; in the
+**Example A, two operators and the cap.** In the d3 pot (59.0), operator A has 3 full units and operator B has 1.
+A's share is 75 %, capped at 50 %: **29.5**. B's share is 25 %: **14.7**. The remaining 14.7 is not paid to A or B; in the
 first 7 days it goes to today's pools, then it is burned. If a third operator C joins with 2 units, the shares become A 50 %,
-B 16.7 %, C 33.3 %: A **26.1**, B **8.7**, C **17.4**, and nothing is left unpaid.
+B 16.7 %, C 33.3 %: A **29.5**, B **9.8**, C **19.7**, and nothing is left unpaid.
 
-**Example B, a small node alone.** Operator D is alone in the elephant-1 pot (18.3) with a slow GPU worth 0.4 units. Its
-share is 100 %, but its cap is 0.4 x 50 % = 20 %: **3.7**. With one full unit it would get the full 50 %: **9.1**.
+**Example B, a small node alone.** Operator D is alone in the elephant-1 pot (20.6) with a slow GPU worth 0.4 units. Its base cap is 0.4 x 50 % = 20 %: **4.1**. It needs one full unit to qualify for pioneer eligibility.
 
-**Example C, pioneer bonus.** Operator E is the first to qualify in a newly listed 96 GB pot (52.1), with one full unit, and
-is alone. Base pay: 50 % = **26.1**. Bonus +50 % at qualification: **39.1**; after 24 hours +25 %: **32.6**; after 48 hours
-no bonus: **26.1**. The bonus comes from the half of the pot that E cannot earn under the cap.
+**Example C, pioneer bonus.** A lone pioneer with one full unit has 50 % base pay, already reaching the total cap, so receives no bonus: total pay stays **50 % at qualification, after 24 hours and after 48 hours**. With 30 % base pay, a first pioneer can receive **45 %, 37.5 % and 30 %** at those times, assuming unchanged base pay and enough unpaid pot budget. All percentages are shares of that model's pot.
 
-**Example D, TEE bonus (once it is live).** Three operators with 2 full units each serve the Karpo pot (52.1). F runs a
-verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/7 = 28.6 % each: F **22.3**, G and H
-**14.9** each. Without the TEE each would get a third: **17.4**.
+**Example D, TEE bonus (once it is live).** Three operators with 2 full units each serve the Karpo pot (59.0). F runs a
+verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/7 = 28.6 % each: F **25.3**, G and H
+**16.9** each. Without the TEE each would get a third: **19.7**.
 
 ## TEE: what, why, how to join
 
@@ -99,10 +107,9 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
   That is what lets us send more real customer traffic to miners.
 - **What it earns.** GPU-hours with a valid TEE verdict count **1.5x** toward your pot share, from the moment validators
   send scored pot traffic to the attested node itself. We confirm that start in #92; there is no date until then.
-- **When it becomes required.** On **Monday 30 November** we check every listed model's open global pot. If every one has
-  at least **two TEE operators** (a valid verdict and at least one full GPU unit in that pot), TEE is required in every pot
-  from **Thursday 3 December 2026**. If even one model falls short, TEE stays a bonus everywhere and we name the missing
-  models and the next check date in #92 on 30 November.
+- **Current Global status.** TEE stays optional on 3 December because none of the listed models meets the threshold of two
+  independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The
+  next coverage check is 7 December. See the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Hardware.** RTX PRO 6000 Blackwell Server Edition, H100, H200 or B200 with confidential computing on. Proven end to end:
   AMD SEV-SNP (EPYC Turin) with RTX PRO 6000 on a Verda confidential VM.
 - **How to join (about 15 minutes for the T1 level).** Rent a confidential VM, install the node stack and the attestation
@@ -116,10 +123,10 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
 |---|---|---|
 | Who | anyone, permissionless | operators under contract (operator agreement) |
 | Where | anywhere; a global TEE node needs **no** EU site | EU sites only; data stays in the EU |
-| TEE | optional now (1.5× once validators send scored pot traffic to the attested node); required from 3 Dec if the 30 Nov check passes | required |
+| TEE | optional on 3 Dec; next coverage check 7 Dec; 1.5× after scored traffic reaches attested pot nodes and the start is confirmed in #92 | required |
 | Answer check | answers must match the pinned reference exactly | our answer test (answer quality instead of bit-identical answers), so as many parallel requests as the hardware answers correctly |
-| Pay | share of the model's pot (see How you are paid) | per verified, attested GPU-hour; always more than the same GPU class earns in the global pots; rate in the agreement |
-| Bonuses | pioneer bonus, TEE 1.5x | none (the rate already includes them) |
+| Pay | share of the model's pot (see How you are paid) | per verified, attested GPU-hour at the rate set by the operator agreement |
+| Bonuses | pioneer bonus, TEE 1.5x | contracted hourly rate only |
 
 A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and we route you to the operator agreement.
 
@@ -128,15 +135,21 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 | When | What happens |
 |---|---|
 | Now | The four existing pools continue at their current rates. Keep using the current miner kit. |
-| Start (announced at least 24 hours ahead). See the [current target](#paid-start-update). | Pots open for every model whose reference check has passed; the others join when their check passes, without further notice. |
+| Start (announced at least 24 hours ahead). See the [paid start update](#paid-start-update). | Pots open for models with passed reference checks and a released miner configuration. More models join after both checks. |
 | First 7 days after the start | Today's pools are paid only what the pots do not pay out, never more than today. Then they end. |
 | Once validators send scored pot traffic to attested nodes (confirmed in #92) | TEE units count 1.5x. |
-| Monday 30 November 2026 | TEE check: at least two TEE operators in every listed model's open global pot? All or nothing. |
-| Thursday 3 December 2026 | TEE required in every pot, only if the 30 November check passed. |
+| Global TEE status | TEE stays optional on 3 December because none of the listed models meets the threshold of two independent operators, each with a valid verdict and at least one full unit in that model’s open Global pot. See the [#92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259). |
+| Next coverage check | 7 December; the result will be posted in #92. |
 | Any time | New models can be added without notice. Removing a model is announced at least 24 hours ahead, and its pot pays during that time. |
 
 ## Questions miners asked
 
+- **When should I switch, and which models will be open?** The paid opening will be announced in #92 at least 24 hours
+  ahead. Keep your current setup until the opening is confirmed. Check the start update for your model and the released
+  `reaxctl models` catalogue before switching. A model opens once the paid release is active, its reference check passes
+  and the corresponding miner release is available. Use `reaxctl switch --model <id>` to change models. The kit rolls
+  back if the new model fails its self-check. The four existing pools enter a seven-day transition from the actual paid
+  opening.
 - **Do I need a seat or approval for a global pot?** No. Global pots are permissionless. Only the EU layer needs an
   agreement.
 - **Can I test a pot model before the start?** The kit is out now, but pot models appear in `reaxctl models` (and in
@@ -152,16 +165,29 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
   only part of its capacity in each, and the full cap needs one full unit per pot.
 - **Do the pot budgets count only listed pots? Does an empty pot raise the others?** Budgets are divided by the weights of
   all listed pots. A pot that has not opened or has no qualified operator does not raise the others.
-- **Is the 50 % cap applied before or after the shares are computed?** After: pay = pot budget x min(your share, your cap).
-  What the cap cuts is not passed on to other operators.
+- **How does the 50 % limit work across hotkeys?** At paid opening, Rule 1.2 limits one operator to 50 % of each model's pot in total, including any pioneer bonus. Hotkeys linked by a shared coldkey, /24 network or multi-node gateway count together. A full GPU unit means one GPU of the model's class running at reference speed in our probes. Below one full unit, the base-pay limit scales with verified capacity; for example, 0.4 units can earn up to 20 % in base pay. The total cap still applies.
 - **Does an early TEE verification start my pioneer bonus or reserve a place?** No, they are separate. The pioneer clock
   starts when you qualify in a model's pot with a full unit. A TEE verdict only means your node counts as TEE once the TEE
   bonus is live. A node can earn both.
 - **Is one RTX PRO 6000 Server Edition a full unit?** It is a 96 GB-class GPU. Whether it is a full unit is measured: if it
   reaches reference speed in our probes, yes; if slower, its cap shrinks in proportion.
 - **Does a global TEE node have to be in the EU?** No. Only the EU layer requires EU sites.
-- **How exactly does the 30 November check work?** All or nothing over the open global pots: every listed model needs at
-  least two TEE operators, each with a valid verdict and one full GPU unit in that pot. Otherwise TEE stays a bonus.
+- **When does the pioneer bonus start?** For a newly listed model, or one with no operator for seven days, the first
+  three operators to qualify with at least one full unit can earn starting bonuses of 50 %, 25 % and 12.5 % of their base
+  pay. Each bonus falls linearly to zero over 48 hours from that operator’s qualification. It uses the unpaid pot balance
+  and room under the operator’s 50 % total cap; if the balance cannot cover all eligible bonuses, they shrink proportionally.
+  Base pay is preserved.
+- **How does TEE affect Global and EU rewards?** In Global pots, verified GPU-hours with a valid TEE verdict count 1.5×
+  toward an operator’s pot share once validators send scored pot traffic to the attested node and confirm the start in #92.
+  The operator cap still applies. Global TEE coverage requires at least two independent operators per listed model, each
+  with a valid verdict and at least one full unit in that model’s open Global pot. EU operators are paid per verified,
+  attested GPU-hour; the operator agreement sets the rate, same-class Global reference where applicable, and any floor and
+  ceiling. EU operators need an approved EU deployment and valid TEE verdict; the answer test sets the concurrency their
+  configuration can serve. See the [latest Global TEE result](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+- **What is the Global TEE status on 3 December?** TEE stays optional because none of the listed models meets the
+  threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open
+  Global pot. The next coverage check is 7 December. The separate 1.5× multiplier starts only after validators send scored
+  traffic to attested pot nodes and we confirm the start in #92. Read the [30 November outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Is there a limit on TEE onboarding?** No fixed limit; nodes are registered in the order they arrive.
 - **Where is the TEE scored?** Inside the confidential VM, through the endpoint your hotkey commits on chain. WireGuard to
   our gateway is only needed for EU-layer serving.
@@ -173,14 +199,11 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 2. **Pay follows verified capacity in that model.** Same checks as today: secret reference answers, simultaneous capacity
    probes across all hotkeys of the pot, and a strike resets you to zero. Global pots keep the strict check: answers must
    match the pinned reference exactly.
-3. **At most 50 % of a pot per operator, and only a full GPU unit earns that much.** An operator is everything that shares a
-   coldkey, a /24 network or a multi-node gateway. Below one full unit (one GPU of the model's class at reference speed) the
-   cap shrinks in proportion, so a tiny hotkey cannot claim half a pot.
+3. **At most 50 % of a pot per operator, including any pioneer bonus.** An operator is everything that shares a coldkey, a /24 network or a multi-node gateway. Below one full unit (one GPU of the model's class at reference speed), the base-pay cap shrinks in proportion.
 4. **Pioneer bonus.** On a newly listed model (or one with no operator for 7 days), the 1st, 2nd and 3rd operator that
    qualify with at least one full unit get +50 %, +25 % and +12.5 % on their pay. Each bonus falls linearly to 0 within 48 h
-   of that operator's own qualification. It is paid on top of the 50 % cap from the pot's unearned budget. Once per coldkey
-   per model; at most one bonus round per model per 30 days.
-5. **No redistribution.** Money a pot cannot pay (no operator, or above an operator's cap) is not handed to other miners.
+   of that operator's own qualification. Each extra payment is limited to the headroom below the 50 % total cap, with all extras funded from the pot's unpaid budget. If needed, eligible extras shrink proportionally to fit that budget. Base payments stay fixed. Once per coldkey per model; at most one bonus round per model per 30 days.
+5. **No redistribution.** The pot balance left after base payments and eligible pioneer extras stays unpaid to the pot operators.
    During the first 7 days it goes to the current pools (rule 7); after that it is burned. No limit on operators per pot.
 6. **The list.** Models come from the top of the decision leaderboards (Hugging Face Decision Index, Artificial Analysis
    Decision Index, JevBench open-weights capability and composite), the models customers use on decisionmodels.io, and our
@@ -192,42 +215,40 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 8. **EU operators** (under contract, data stays in the EU) are a separate layer. They must run in a TEE: confidential
    computing with attestation that our validators check. They are admitted by our answer test instead of bit-identical
    answers, so they can run as many parallel requests as their hardware answers correctly. They are paid per verified,
-   attested GPU-hour, always more than the same GPU class earns in the open pots; the exact rate is in the operator
-   agreement. A GPU, host or IP cannot be in both layers.
-9. **Start.** The validator release with the pots starts at a time announced at least 24 hours ahead, with the [current target](#paid-start-update) subject to verification. Models whose check has passed are open from
-   the start; the others join as soon as their check passes, without further notice.
-10. **TEE for all inference mining.** TEE (confidential computing with attestation) becomes the standard in every pot,
-    global and EU. GPU-hours with a valid TEE attestation count 1.5x toward your pot share as soon as validators send
-    scored pot traffic to the attested node itself; we confirm that start in #92. Global TEE nodes have no EU location
-    requirement; only the EU layer (rule 8) requires EU sites. From **Thursday 3 December 2026**, TEE is required in
-    every pot if, on **Monday 30 November**, every listed model has at least two TEE operators in its open global pot.
-    A TEE operator counts for a pot when it has a valid verdict and at least one full GPU unit in that pot. The check is
-    all-or-nothing: if even one model falls short, TEE stays a bonus everywhere, and we name the missing models and the
-    next check date in #92 on 30 November. There is no fixed onboarding limit; TEE nodes are registered in the order
-    they arrive. TEE-capable GPUs: RTX PRO 6000 Server Edition, H100, H200 or B200 with confidential computing on. Setup
-    notes for TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md). The EU layer already requires a TEE (rule 8).
+   attested GPU-hour. The operator agreement sets the rate, the same-class Global reference where applicable, and any
+   floor and ceiling. A GPU, host or IP cannot be in both layers.
+9. **Start.** The validator release with the pots starts at a time announced in #92 at least 24 hours ahead. See the
+   [paid start update](#paid-start-update). A model opens once the paid release is active, its reference check passes
+   and the corresponding miner release is available.
+10. **TEE for all inference mining.** Global TEE stays optional on 3 December because none of the listed models meets
+    the threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The next coverage check is 7 December; see the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+    GPU-hours with a valid TEE attestation count 1.5x toward your pot share only after validators send scored pot traffic
+    to the attested node itself and we confirm the start in #92. Global TEE nodes have no EU location requirement; only
+    the EU layer (rule 8) requires EU sites. A TEE operator counts for a pot when it has a valid verdict and at least one
+    full GPU unit in that pot. There is no fixed onboarding limit; nodes are registered in the order they arrive.
+    TEE-capable GPUs: RTX PRO 6000 Server Edition, H100, H200 or B200 with confidential computing on. Setup notes for
+    TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md). The EU layer already requires a TEE (rule 8).
 
 
 
 ## Model list v1 (pots)
 | Model | GPU class | At start? |
 |---|---|---|
-| d3 (vllm-sr/d3) | 96 GB | planned at start |
-| Karpo Decision 31B | 96 GB | planned at start |
-| Clef 27B (Cloudflare/clef) | 96 GB | planned at start |
-| Blink v0.3 NVFP4 | 48 GB, Blackwell only | planned at start |
-| elephant-1 (bf16) | 24 GB | planned at start |
-| Torchcast Decision 4B | 16 GB | planned at start |
-| Kev 4B (no batching, one at a time) | 16 GB | planned at start |
-| Laya 421M | CPU (or GPU in fp32) | planned at start |
+| d3 (vllm-sr/d3) | 96 GB | subject to launch checks |
+| Karpo Decision 31B | 96 GB | subject to launch checks |
+| Clef 27B (Cloudflare/clef) | 96 GB | subject to launch checks |
+| Blink v0.3 NVFP4 | 48 GB, Blackwell only | subject to launch checks |
+| elephant-1 (bf16) | 24 GB | joins when its check passes |
+| Torchcast Decision 4B | 16 GB | subject to launch checks |
+| Kev 4B (no batching, one at a time) | 16 GB | joins when its check passes |
+| Laya 421M | CPU (or GPU in fp32) | joins when its check passes |
 | Torchcast Decision 31B (no batching, one at a time) | 96 GB | joins when its check passes |
 | Perplexity Decider v1.3 | 96 GB | joins when its check passes |
 | Clef Flash | 24 GB | joins when its check passes |
 | AutoTrust Decider Pro 35B | 96 GB | joins when its check passes |
 | mammoth-1 | 96 GB | EU operators only |
 
-REAX 1.3 is not part of the v2 pots for now. "Planned at start" is a plan, not a promise: a model opens only after its
-reference check passes.
+REAX 1.3 is outside the v2 pots for now. A model opens after its reference check passes. See the [live mining rules](https://reax.co/mining/v2/) for the current launch status.
 
 ## How to start
 ```sh
