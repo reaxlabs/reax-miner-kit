@@ -1,6 +1,6 @@
 # Inference mining v2
 
-**Rules version 1.2.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The change takes effect only after at least 24 hours of advance notice.
+**Rules version 1.2, announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The change takes effect after its 24-hour notice period.
 
 ## Paid start update
 
@@ -107,8 +107,9 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
   That is what lets us send more real customer traffic to miners.
 - **What it earns.** GPU-hours with a valid TEE verdict count **1.5x** toward your pot share, from the moment validators
   send scored pot traffic to the attested node itself. We confirm that start in #92; there is no date until then.
-- **Current Global status.** TEE stays optional on 3 December because none of the listed models meets the two-operator
-  threshold. The next coverage check is 7 December. See the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+- **Current Global status.** TEE stays optional on 3 December because none of the listed models meets the threshold of two
+  independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The
+  next coverage check is 7 December. See the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Hardware.** RTX PRO 6000 Blackwell Server Edition, H100, H200 or B200 with confidential computing on. Proven end to end:
   AMD SEV-SNP (EPYC Turin) with RTX PRO 6000 on a Verda confidential VM.
 - **How to join (about 15 minutes for the T1 level).** Rent a confidential VM, install the node stack and the attestation
@@ -137,7 +138,7 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 | Start (announced at least 24 hours ahead). See the [paid start update](#paid-start-update). | Pots open for models with passed reference checks and a released miner configuration. More models join after both checks. |
 | First 7 days after the start | Today's pools are paid only what the pots do not pay out, never more than today. Then they end. |
 | Once validators send scored pot traffic to attested nodes (confirmed in #92) | TEE units count 1.5x. |
-| Global TEE status | TEE stays optional on 3 December because none of the listed models meets the two-operator threshold. See the [#92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259). |
+| Global TEE status | TEE stays optional on 3 December because none of the listed models meets the threshold of two independent operators, each with a valid verdict and at least one full unit in that model’s open Global pot. See the [#92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259). |
 | Next coverage check | 7 December; the result will be posted in #92. |
 | Any time | New models can be added without notice. Removing a model is announced at least 24 hours ahead, and its pot pays during that time. |
 
@@ -164,16 +165,29 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
   only part of its capacity in each, and the full cap needs one full unit per pot.
 - **Do the pot budgets count only listed pots? Does an empty pot raise the others?** Budgets are divided by the weights of
   all listed pots. A pot that has not opened or has no qualified operator does not raise the others.
-- **How is the 50 % cap applied?** Base pay is pot budget x min(your verified share, your base cap). Then any eligible pioneer bonus uses unpaid budget and fits under the same operator's 50 % total ceiling. Each other operator keeps their base pay.
+- **How does the 50 % limit work across hotkeys?** At paid opening, Rule 1.2 limits one operator to 50 % of each model's pot in total, including any pioneer bonus. Hotkeys linked by a shared coldkey, /24 network or multi-node gateway count together. A full GPU unit means one GPU of the model's class running at reference speed in our probes. Below one full unit, the base-pay limit scales with verified capacity; for example, 0.4 units can earn up to 20 % in base pay. The total cap still applies.
 - **Does an early TEE verification start my pioneer bonus or reserve a place?** No, they are separate. The pioneer clock
   starts when you qualify in a model's pot with a full unit. A TEE verdict only means your node counts as TEE once the TEE
   bonus is live. A node can earn both.
 - **Is one RTX PRO 6000 Server Edition a full unit?** It is a 96 GB-class GPU. Whether it is a full unit is measured: if it
   reaches reference speed in our probes, yes; if slower, its cap shrinks in proportion.
 - **Does a global TEE node have to be in the EU?** No. Only the EU layer requires EU sites.
+- **When does the pioneer bonus start?** For a newly listed model, or one with no operator for seven days, the first
+  three operators to qualify with at least one full unit can earn starting bonuses of 50 %, 25 % and 12.5 % of their base
+  pay. Each bonus falls linearly to zero over 48 hours from that operator’s qualification. It uses the unpaid pot balance
+  and room under the operator’s 50 % total cap; if the balance cannot cover all eligible bonuses, they shrink proportionally.
+  Base pay is preserved.
+- **How does TEE affect Global and EU rewards?** In Global pots, verified GPU-hours with a valid TEE verdict count 1.5×
+  toward an operator’s pot share once validators send scored pot traffic to the attested node and confirm the start in #92.
+  The operator cap still applies. Global TEE coverage requires at least two independent operators per listed model, each
+  with a valid verdict and at least one full unit in that model’s open Global pot. EU operators are paid per verified,
+  attested GPU-hour; the operator agreement sets the rate, same-class Global reference where applicable, and any floor and
+  ceiling. EU operators need an approved EU deployment and valid TEE verdict; the answer test sets the concurrency their
+  configuration can serve. See the [latest Global TEE result](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **What is the Global TEE status on 3 December?** TEE stays optional because none of the listed models meets the
-  two-operator threshold. The next coverage check is 7 December. The separate 1.5× multiplier starts only after validators
-  send scored traffic to attested pot nodes and we confirm the start in #92. Read the [30 November outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+  threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open
+  Global pot. The next coverage check is 7 December. The separate 1.5× multiplier starts only after validators send scored
+  traffic to attested pot nodes and we confirm the start in #92. Read the [30 November outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Is there a limit on TEE onboarding?** No fixed limit; nodes are registered in the order they arrive.
 - **Where is the TEE scored?** Inside the confidential VM, through the endpoint your hotkey commits on chain. WireGuard to
   our gateway is only needed for EU-layer serving.
