@@ -92,7 +92,7 @@ B 16.7 %, C 33.3 %: A **29.5**, B **9.8**, C **19.7**, and nothing is left unpai
 
 **Example B, a small node alone.** Operator D is alone in the elephant-1 pot (20.6) with a slow GPU worth 0.4 units. Its base cap is 0.4 x 50 % = 20 %: **4.1**. It needs one full unit to qualify for pioneer eligibility.
 
-**Example C, pioneer bonus.** A lone pioneer with one full unit has 50 % base pay and receives **50 % at qualification, after 24 hours and after 48 hours**. A first pioneer with 30 % base pay can receive **45 %, 37.5 % and 30 %** at the same times, assuming unchanged base pay and enough unpaid budget. All percentages are shares of that model's pot.
+**Example C, pioneer bonus.** A lone pioneer with one full unit has 50 % base pay, already reaching the total cap, so receives no bonus: total pay stays **50 % at qualification, after 24 hours and after 48 hours**. With 30 % base pay, a first pioneer can receive **45 %, 37.5 % and 30 %** at those times, assuming unchanged base pay and enough unpaid pot budget. All percentages are shares of that model's pot.
 
 **Example D, TEE bonus (once it is live).** Three operators with 2 full units each serve the Karpo pot (59.0). F runs a
 verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/7 = 28.6 % each: F **25.3**, G and H
