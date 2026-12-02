@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-02: answer-test keeps the ladder receipt
+
+- `reaxctl answer-test` now keeps the `reax-answertest/1` concurrency ladder fields (admitted concurrency, levels, thresholds, golden items, cold starts) in its JSON receipt and summary. In 0.2.1 the summary showed `None/None` for ladder reports (BURST-K2). Pass/fail and exit codes are unchanged; output stays sanitized and marked untrusted.
+- The one-line installer defaults to `v0.2.2`. The release descriptor is unchanged (`1.2.0rc11.post8.22-pot1`); kit 0.2.1 keeps working.
+
 ## 0.2.1 — 2026-12-02: pot-aware miner and the first five model pots
 
 - Release descriptor `1.2.0rc11.post8.22-pot1`: miner `ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c` (source f704451, not yet public). Inference Mining v2 pots `d3`, `karpo-31b`, `clef`, `blink-v03` and `torchcast-4b` are `live`; the other listed models are `coming`. Legacy pools, their runtime digests and manifests are unchanged.
