@@ -21,7 +21,7 @@ For the planned per-model pots, see [Inference mining v2](docs/INFERENCE-MINING-
 On a Linux machine with an NVIDIA GPU (or no GPU for the small CPU model), one line installs the software, downloads the model and starts the miner. Pick a model from https://reax.dev/mine/ (the example uses `s1-fast`; add `--list` instead of `--model` to see every model and what it needs):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.1/install.sh \
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.2/install.sh \
   | bash -s -- --model s1-fast --commit <commit announced at https://reax.dev/mine/>
 ```
 
