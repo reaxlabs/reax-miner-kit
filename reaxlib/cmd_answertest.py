@@ -22,9 +22,30 @@ TOOL = 'reax-answertest'
 UNAVAILABLE = ('The answer test (' + TOOL + ') is not part of this release yet. EU operators will run it here once the subnet ships it; '
                'until then there is nothing to run. It replaces the bit-identity self-check for EU operators.')
 KEYS = ('pass', 'items', 'answered', 'failed', 'agreement', 'agreement_min', 'concurrency', 'decisions_per_s', 'seconds', 'model', 'failures', 'error')
+# Fields of the current subnet receipt (`reax-answertest/1`): the concurrency ladder and the admitted level.
+LADDER_KEYS = ('schema', 'tool_version', 'manifest_id', 'golden_items', 'cold_starts', 'admitted_c', 'levels', 'warnings', 'thresholds',
+               'gpu_name', 'engine', 'level_seconds', 'runs_c_tested')
+
+
+def ladder_numbers(report):
+    parts = ['{} golden items, {} cold start(s)'.format(report.get('golden_items'), report.get('cold_starts'))]
+    c = report.get('admitted_c')
+    level = next((lv for lv in report.get('levels') or [] if isinstance(lv, dict) and lv.get('c') == c), None)
+    if c:
+        parts.append('admitted concurrency {} in flight per GPU'.format(c))
+        if level is not None:
+            if level.get('top1_agreement') is not None:
+                parts.append('agreement {}'.format(level['top1_agreement']))
+            if level.get('decisions_per_s') is not None:
+                parts.append('{} decisions/s'.format(level['decisions_per_s']))
+    else:
+        parts.append('no concurrency level met the answer criteria')
+    return '; '.join(parts)
 
 
 def numbers(report):
+    if 'admitted_c' in report or 'levels' in report:
+        return ladder_numbers(report)
     parts = ['{}/{} answered'.format(report.get('answered'), report.get('items'))]
     if report.get('agreement') is not None:
         parts.append('agreement {}'.format(report['agreement']) + (' (needs {})'.format(report['agreement_min']) if report.get('agreement_min') is not None else ''))
@@ -80,7 +101,7 @@ def answer_test(args, home=None, config=None):
         report = None
     if not isinstance(report, dict) or rc not in (0, 1, 2):
         return Result('answer-test', 'error', 'The answer test did not return a readable result.', data={'detail': io.detail(err or out), 'exit_code': rc}, exit_code=13 if rc == 13 else 1)
-    data = sanitize(home, {k: report[k] for k in KEYS if k in report})
+    data = sanitize(home, {k: report[k] for k in KEYS + LADDER_KEYS if k in report})
     data.update(untrusted=True, notice=NOTICE, available=True)
     if rc == 2:
         return Result('answer-test', 'blocked', 'The answer test cannot run: {}'.format(data.get('error') or 'see detail'), data=data, exit_code=10)

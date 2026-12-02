@@ -94,6 +94,34 @@ class AnswerTestTest(unittest.TestCase):
         (self.home / 'miner.env').write_text(ENV.replace('127.0.0.1', '8.8.8.8'))
         self.assertEqual(self.run_it().code(), 10)
 
+    def test_current_ladder_receipt_is_kept_and_summarised(self):
+        # Shape of the subnet tool's reax-answertest/1 report (src/reax_subnet/answertest.py), synthetic values.
+        levels = [{'c': 2, 'pass': True, 'answered': True, 'items': 100, 'top1_agreement': 0.99, 'decisions_per_s': 30.1},
+                  {'c': 4, 'pass': True, 'answered': True, 'items': 100, 'top1_agreement': 0.985, 'decisions_per_s': 55.2},
+                  {'c': 8, 'pass': False, 'answered': True, 'items': 100, 'top1_agreement': 0.9, 'decisions_per_s': 70.0}]
+        report = {'schema': 'reax-answertest/1', 'tool_version': '1', 'model': 'kev-4b', 'manifest_id': 'synthetic', 'golden_items': 100,
+                  'cold_starts': 2, 'levels': levels, 'admitted_c': 4, 'pass': True, 'warnings': []}
+        self.on_path = '/usr/local/bin/reax-answertest'
+        self.reply = (0, json.dumps(report) + '\n', '')
+        result = self.run_it()
+        self.assertEqual(result.code(), 0)
+        self.assertEqual(result.data['admitted_c'], 4)
+        self.assertEqual(result.data['schema'], 'reax-answertest/1')
+        self.assertEqual([lv['c'] for lv in result.data['levels']], [2, 4, 8])
+        self.assertNotIn('None', result.summary)
+        self.assertIn('admitted concurrency 4', result.summary)
+        self.assertIn('55.2 decisions/s', result.summary)
+
+    def test_current_ladder_receipt_with_nothing_admitted_fails(self):
+        report = {'schema': 'reax-answertest/1', 'model': 'kev-4b', 'golden_items': 100, 'cold_starts': 1,
+                  'levels': [{'c': 1, 'pass': False, 'answered': False}], 'admitted_c': 0, 'pass': False, 'warnings': ['x']}
+        self.on_path = '/usr/local/bin/reax-answertest'
+        self.reply = (1, json.dumps(report) + '\n', '')
+        result = self.run_it()
+        self.assertEqual(result.code(), 20)
+        self.assertIn('no concurrency level met the answer criteria', result.summary)
+        self.assertEqual(result.data['warnings'], ['x'])
+
     def test_cli_command_exists(self):
         out = _io.StringIO()
         with contextlib.redirect_stdout(out):
