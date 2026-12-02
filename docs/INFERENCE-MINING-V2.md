@@ -252,7 +252,7 @@ REAX 1.3 is outside the v2 pots for now. A model opens after its reference check
 
 ## How to start
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.0/install.sh \
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.1/install.sh \
   | bash -s -- --model <model id> --commit <commit announced at https://reax.dev/mine/>
 ./reaxctl models                     # every model, what it needs, whether this machine fits
 ./reaxctl switch --model <model id>  # move to another model; rolls back if the new model fails its check

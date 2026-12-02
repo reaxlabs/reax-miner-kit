@@ -44,7 +44,7 @@ def run_doctor(smi_row, cc=None, pool='s1-pro', check_hf=False, release=None):
 class DescriptorTest(unittest.TestCase):
     def test_bundled_is_1_2_0rc10_with_s1_pro_enabled(self):
         value = descriptor.validate(bundled())
-        self.assertEqual(value['release_id'], '1.2.0rc11.post8.1-kit1')
+        self.assertEqual(value['release_id'], '1.2.0rc11.post8.22-pot1')
         pools = {p['id']: p for p in value['pools']}
         self.assertFalse(pools['s1-pro']['enabled_at_launch'])
         self.assertTrue(descriptor.pool_enabled(pools['s1-pro']))
@@ -64,20 +64,28 @@ class DescriptorTest(unittest.TestCase):
     def test_bundled_has_published_digests_and_public_source(self):
         value = bundled()
         self.assertEqual(descriptor.placeholder_digests(value), [])
-        self.assertEqual(len(descriptor.PLACEHOLDER_DIGEST.findall(descriptor.BUNDLED.read_text())), 0)
+        # only 'coming' pot models may still carry sha256:TBD-* runtime digests; image digests and live models never
+        for model in value.get('models') or []:
+            if model['status'] == 'live':
+                self.assertRegex(model['runtime']['digest'], r'^sha256:[0-9a-f]{64}$', model['id'])
+        coming = sum(1 for m in value.get('models') or [] if m['status'] == 'coming' and m['runtime']['digest'].startswith('sha256:TBD-'))
+        self.assertEqual(descriptor.BUNDLED.read_text().count('sha256:TBD-'), coming)
         self.assertTrue(value['images']['public'])
         digests = value['images']['digests']
         self.assertEqual(sorted(digests), ['miner', 's1_cpu_runtime', 's1_fast_runtime', 's1_lite_runtime', 's1_lite_runtime_jetson', 's1_pro_runtime'])
         for key, digest in digests.items():
             self.assertRegex(digest, r'^sha256:[0-9a-f]{64}$', key)
-        self.assertTrue(value['source']['public'])
-        self.assertEqual(value['source']['commit'], '0db24fd9aaa113beb1fb8c883cf2ecbb3fdd86aa')
+        # pot miner source f704451 is not public yet; localnet practice needs REAX_SOURCE_DIR (status notes say so)
+        self.assertFalse(value['source']['public'])
+        self.assertEqual(value['source']['commit'], 'f704451ba8cca738c693dde6a032d519bfae3015')
+        self.assertEqual(value['images']['digests']['miner'], 'sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c')
         descriptor.validate(value)
 
     def test_placeholders_all_in_digests_only(self):
         value = with_placeholders()
         self.assertEqual(descriptor.placeholder_digests(value), ['miner', 's1_cpu_runtime', 's1_fast_runtime', 's1_lite_runtime', 's1_lite_runtime_jetson', 's1_pro_runtime'])
-        self.assertEqual(len(descriptor.PLACEHOLDER_DIGEST.findall(json.dumps(value))), 6)
+        coming = sum(1 for m in value.get('models') or [] if m['runtime']['digest'].startswith('sha256:TBD-'))
+        self.assertEqual(len(descriptor.PLACEHOLDER_DIGEST.findall(json.dumps(value))), 6 + coming)
         self.assertFalse(value['images']['public'])
         descriptor.validate(value)
 
@@ -103,7 +111,7 @@ class DescriptorTest(unittest.TestCase):
 
     def test_image_ref_never_pins_a_placeholder(self):
         value = with_placeholders()
-        self.assertEqual(install.image_ref(value, 's1_pro_runtime'), 'ghcr.io/reaxlabs/reax-engine-ref-mammoth:1.2.0-rc11.post8.1-kit1')
+        self.assertEqual(install.image_ref(value, 's1_pro_runtime'), 'ghcr.io/reaxlabs/reax-engine-ref-mammoth:1.2.0-rc11.post8.22-pot1')
 
     def test_doctor_is_quiet_about_placeholders_for_the_bundled_release(self):
         result = run_doctor('NVIDIA H100 80GB HBM3, 81559, 580.65')
