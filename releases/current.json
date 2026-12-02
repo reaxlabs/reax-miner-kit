@@ -1,14 +1,14 @@
 {
   "schema": "reax-release/1",
-  "release_id": "1.2.0rc11.post8.1-kit1",
-  "updated": "2026-11-02",
+  "release_id": "1.2.0rc11.post8.22-pot1",
+  "updated": "2026-12-02",
   "status": {
     "launch_status": "live",
     "live": true,
     "netuid": 92,
     "network": "finney",
     "testnet_netuid": null,
-    "notes": "Use kit 0.1.9 or newer for s1-pro mammoth-1. Kit 0.1.8 refuses new s1-pro installs because it cannot mount the pinned FLA configs. Start with a free local-chain practice run before real registration.",
+    "notes": "Inference Mining v2 (Rules 1.2): five model pots are live at T0 (d3, karpo-31b, clef, blink-v03, torchcast-4b); other listed models are coming. Set up a pot model with reaxctl up --model <id> (kit 0.2.1 or newer). Legacy pools are unchanged; this release is not applied automatically. Kits before 0.2.1 keep their current release: update the kit to see pot models. The local-chain practice run needs REAX_SOURCE_DIR until the pot miner source is public.",
     "chain": {
       "netuid": 92,
       "network": "finney",
@@ -34,9 +34,9 @@
     "s1_lite_runtime": "ghcr.io/reaxlabs/reax-s1-lite-runtime",
     "s1_lite_runtime_jetson": "ghcr.io/reaxlabs/reax-s1-lite-runtime-jetson",
     "s1_cpu_runtime": "ghcr.io/reaxlabs/reax-s1-cpu-runtime",
-    "tag": "1.2.0-rc11.post8.1-kit1",
+    "tag": "1.2.0-rc11.post8.22-pot1",
     "digests": {
-      "miner": "sha256:4a492434622abfc8fc856439a9662da6649beb5a4cb9dbc6df4934a1560c73ff",
+      "miner": "sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c",
       "s1_fast_runtime": "sha256:b9965270db054b1141176b0723bba111afca78ab4d4a6139a659b509084b2ab4",
       "s1_pro_runtime": "sha256:3080a593060542bccbdaf7cf0c66593fc182d9753b3facd50206df86d93b8588",
       "s1_lite_runtime": "sha256:73cddba2fe765586daab68795936eeba02ce0bf674019c95ad13ce194509cd9f",
@@ -44,13 +44,13 @@
       "s1_cpu_runtime": "sha256:61b8551f4c1700c2a8ce04bb24d32dc23b0a698bff09cc031089bd07d7c11f7d"
     },
     "public": true,
-    "note": "Miner: source 0db24fd9aaa113beb1fb8c883cf2ecbb3fdd86aa. s1-pro uses the measured mammoth reference engine. Nothing changes for s1-fast, s1-lite and s1-cpu runtimes: their digests remain at post7; they were not rebuilt for this kit. The shared miner image changes when update apply is requested. Jetson runtime remains unmeasured on hardware."
+    "note": "Miner: pot-aware, source f704451ba8cca738c693dde6a032d519bfae3015 (source not yet public). Global pots live at T0: d3, karpo-31b, clef, blink-v03, torchcast-4b. Other listed models stay coming. Legacy pool runtimes unchanged. The shared miner image changes when update apply is requested."
   },
   "source": {
     "git": "https://github.com/reaxlabs/reax-subnet",
-    "ref": "0db24fd9aaa113beb1fb8c883cf2ecbb3fdd86aa",
-    "public": true,
-    "commit": "0db24fd9aaa113beb1fb8c883cf2ecbb3fdd86aa"
+    "ref": "f704451ba8cca738c693dde6a032d519bfae3015",
+    "commit": "f704451ba8cca738c693dde6a032d519bfae3015",
+    "public": false
   },
   "pools": [
     {
@@ -205,11 +205,25 @@
       8091
     ],
     "never_publish_ports": [
+      8000,
       8101,
       8102,
       8103,
       8104,
-      8000
+      8105,
+      8106,
+      8107,
+      8108,
+      8109,
+      8110,
+      8111,
+      8112,
+      8113,
+      8114,
+      8115,
+      8116,
+      8117,
+      8118
     ],
     "os": "Linux x86_64 (also WSL2 with NVIDIA GPU passthrough)",
     "ntp_required": true
@@ -231,7 +245,631 @@
   },
   "update": {
     "channel": "stable",
-    "auto_safe": true,
+    "auto_safe": false,
     "manifest_change_requires_confirm": true
-  }
+  },
+  "models": [
+    {
+      "id": "d3",
+      "name": "d3",
+      "pot": "pot-d3",
+      "status": "live",
+      "weights": {
+        "repo": "vllm-sr/d3",
+        "revision": "62f07e54c6c3a5ff5f695107377edc43e1a86ea8",
+        "gated": false,
+        "size_gb": 53,
+        "cache_id": "d3",
+        "files": [
+          "MODEL_MANIFEST.json",
+          "chat_template.jinja",
+          "config.json",
+          "decision_config.json",
+          "merges.txt",
+          "model-00001-of-00011.safetensors",
+          "model-00002-of-00011.safetensors",
+          "model-00003-of-00011.safetensors",
+          "model-00004-of-00011.safetensors",
+          "model-00005-of-00011.safetensors",
+          "model-00006-of-00011.safetensors",
+          "model-00007-of-00011.safetensors",
+          "model-00008-of-00011.safetensors",
+          "model-00009-of-00011.safetensors",
+          "model-00010-of-00011.safetensors",
+          "model-00011-of-00011.safetensors",
+          "model.safetensors.index.json",
+          "preprocessor_config.json",
+          "readout.safetensors",
+          "requirements.txt",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "video_preprocessor_config.json",
+          "vocab.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-d3",
+        "digest": "sha256:f32e3e352df2a030f83b8687bc4919e1b3d5fc3e29b23c16cdc4ed5393de9114",
+        "port": 8106,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": 67.2,
+        "note": "FL-approved validator-profile receipt pack 939e1ad0 (#87764)"
+      },
+      "manifest_id": "d34b3e6997fcd93c",
+      "commitment": "reax-s1/1:d3:d34b3e6997fcd93c",
+      "disk_gb": 60
+    },
+    {
+      "id": "karpo-31b",
+      "name": "Karpo Decision 31B",
+      "pot": "pot-karpo-31b",
+      "status": "live",
+      "weights": {
+        "repo": "MachinePulseAI/karpo-decision-31B",
+        "revision": "b8e6fd7463cea8662c556d6257955d7ef9c10d19",
+        "gated": false,
+        "size_gb": 63,
+        "cache_id": "karpo-decision-31b",
+        "files": [
+          "chat_template.jinja",
+          "config.json",
+          "decision_config.json",
+          "model-00001-of-00012.safetensors",
+          "model-00002-of-00012.safetensors",
+          "model-00003-of-00012.safetensors",
+          "model-00004-of-00012.safetensors",
+          "model-00005-of-00012.safetensors",
+          "model-00006-of-00012.safetensors",
+          "model-00007-of-00012.safetensors",
+          "model-00008-of-00012.safetensors",
+          "model-00009-of-00012.safetensors",
+          "model-00010-of-00012.safetensors",
+          "model-00011-of-00012.safetensors",
+          "model-00012-of-00012.safetensors",
+          "model.safetensors.index.json",
+          "readout.safetensors",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-karpo-decision-31b",
+        "digest": "sha256:52f4e51470a052f9240f32667025dc6335e87b3f948ccac85e4f88767bf1dbb7",
+        "port": 8107,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": 25.6,
+        "note": "FL-approved validator-profile receipt pack 939e1ad0 (#87764)"
+      },
+      "manifest_id": "b6b9ae2975618272",
+      "commitment": "reax-s1/1:karpo-31b:b6b9ae2975618272",
+      "disk_gb": 71
+    },
+    {
+      "id": "clef",
+      "name": "Clef 27B",
+      "pot": "pot-clef",
+      "status": "live",
+      "weights": {
+        "repo": "Cloudflare/clef",
+        "revision": "171287b2571042abec9e7b99752aee58216b0ed0",
+        "gated": false,
+        "size_gb": 55,
+        "cache_id": "clef",
+        "files": [
+          "chat_template.jinja",
+          "config.json",
+          "generation_config.json",
+          "joint_head.safetensors",
+          "joint_head_config.json",
+          "model-00001-of-00012.safetensors",
+          "model-00002-of-00012.safetensors",
+          "model-00003-of-00012.safetensors",
+          "model-00004-of-00012.safetensors",
+          "model-00005-of-00012.safetensors",
+          "model-00006-of-00012.safetensors",
+          "model-00007-of-00012.safetensors",
+          "model-00008-of-00012.safetensors",
+          "model-00009-of-00012.safetensors",
+          "model-00010-of-00012.safetensors",
+          "model-00011-of-00012.safetensors",
+          "model-00012-of-00012.safetensors",
+          "model.safetensors.index.json",
+          "processor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-clef",
+        "digest": "sha256:cd960341da6704ed5dbea42445b6807bd0c3a176c521b77e48feb26adbee16ac",
+        "port": 8108,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": 28.8,
+        "note": "FL-approved validator-profile receipt pack 939e1ad0 (#87764)"
+      },
+      "manifest_id": "bef30b991a7bfadf",
+      "commitment": "reax-s1/1:clef:bef30b991a7bfadf",
+      "disk_gb": 63
+    },
+    {
+      "id": "blink-v03",
+      "name": "Blink v0.3 NVFP4",
+      "pot": "pot-blink-v03",
+      "status": "live",
+      "weights": {
+        "repo": "PixilabAI/Blink-v0.3-26B-A4B-NVFP4",
+        "revision": "08caad20c1574fb76341ca809ff38fdb081f7d4a",
+        "gated": false,
+        "size_gb": 19,
+        "cache_id": "blink-v0.3",
+        "files": [
+          ".quant_summary.txt",
+          "chat_template.jinja",
+          "config.json",
+          "decision_config.json",
+          "generation_config.json",
+          "hf_quant_config.json",
+          "model-00001-of-00002.safetensors",
+          "model-00002-of-00002.safetensors",
+          "model.safetensors.index.json",
+          "processor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-blink-v0.3",
+        "digest": "sha256:6a371f58eafd988a9942a8393be3e4a109529ea56ea66d3748b573627ea45fdf",
+        "port": 8109,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "48 GB",
+        "min_vram_gb": 48,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": 163.2,
+        "note": "FL-approved validator-profile receipt pack 939e1ad0 (#87764)"
+      },
+      "manifest_id": "77e5560245da0283",
+      "commitment": "reax-s1/1:blink-v03:77e5560245da0283",
+      "disk_gb": 23,
+      "notes": "Blackwell only (NVFP4)."
+    },
+    {
+      "id": "elephant-1",
+      "name": "elephant-1",
+      "pot": "pot-elephant-1",
+      "status": "coming",
+      "weights": {
+        "repo": "baselabs/elephant-1",
+        "revision": "2e80345f1e41b2c1eaff8ae2538c0ac657210c44",
+        "gated": false,
+        "size_gb": 19,
+        "cache_id": "elephant-1",
+        "files": [
+          "chat_template.jinja",
+          "config.json",
+          "constraints.txt",
+          "generation_config.json",
+          "model.safetensors",
+          "processor_config.json",
+          "readout.json",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-elephant-1",
+        "digest": "sha256:fa17a1390a3a79a399879ce976e40d8ee241b03bb070310fa403bc300cc0f707",
+        "port": 8110,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "24 GB",
+        "min_vram_gb": 24,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "unreleased post8.22 manifest: null throughput, pays nobody (#88313)"
+      },
+      "manifest_id": "TBD-elephant_1",
+      "commitment": "reax-s1/1:elephant-1:TBD-elephant_1",
+      "disk_gb": 23,
+      "notes": "bf16 only (fp8 parity FAIL); 24 GB min, ~21 GB used."
+    },
+    {
+      "id": "torchcast-4b",
+      "name": "Torchcast Decision 4B",
+      "pot": "pot-torchcast-4b",
+      "status": "live",
+      "weights": {
+        "repo": "torchcast-ai/torchcast-decision-4b",
+        "revision": "492bfb19662f3c6e601cc9c4bd2911ac95609ed4",
+        "gated": false,
+        "size_gb": 11,
+        "cache_id": "torchcast-decision-4b",
+        "files": [
+          "chat_template.jinja",
+          "config.json",
+          "decision_config.json",
+          "generation_config.json",
+          "merges.txt",
+          "model-00001-of-00003.safetensors",
+          "model-00002-of-00003.safetensors",
+          "model-00003-of-00003.safetensors",
+          "model.safetensors.index.json",
+          "preprocessor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "video_preprocessor_config.json",
+          "vocab.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-torchcast-decision-4b",
+        "digest": "sha256:1511bb424a9c6148f7b9ab22a914308c96e5ebd9cdd1fefcd22c37942e951bd7",
+        "port": 8111,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "16 GB",
+        "min_vram_gb": 16,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": 150.4,
+        "note": "FL-approved validator-profile receipt pack 939e1ad0 (#87764)"
+      },
+      "manifest_id": "470f79a294ee1aed",
+      "commitment": "reax-s1/1:torchcast-4b:470f79a294ee1aed",
+      "disk_gb": 14,
+      "notes": "max concurrency 8 (c1+c8 PASS)."
+    },
+    {
+      "id": "kev-4b",
+      "name": "Kev 4B",
+      "pot": "pot-kev-4b",
+      "status": "coming",
+      "weights": {
+        "repo": "jaredpalmer/kev-4b",
+        "revision": "6cfce5c2fa4b4bd64026336ab649c5ca78857d52",
+        "gated": false,
+        "size_gb": 10,
+        "cache_id": "kev-4b",
+        "files": [
+          "adapter_config.json",
+          "adapter_model.safetensors",
+          "added_tokens.json",
+          "head.pt",
+          "merges.txt",
+          "provenance.json",
+          "result.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "training_config.json",
+          "training_metrics.json",
+          "vocab.json"
+        ],
+        "dependencies": [
+          {
+            "cache_id": "kev-base",
+            "repo": "Qwen/Qwen3.5-4B-Base",
+            "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+            "files": [
+              "config.json",
+              "merges.txt",
+              "model.safetensors-00001-of-00002.safetensors",
+              "model.safetensors-00002-of-00002.safetensors",
+              "model.safetensors.index.json",
+              "preprocessor_config.json",
+              "tokenizer.json",
+              "tokenizer_config.json",
+              "video_preprocessor_config.json",
+              "vocab.json"
+            ]
+          }
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-kev-4b",
+        "digest": "sha256:b9c72e51a1042677e627865fd19fcd3fe63e356b151b8e59b4bf07d4d6014b16",
+        "port": 8112,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "16 GB",
+        "min_vram_gb": 16,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "unreleased post8.22 manifest: null throughput, pays nobody (#88313)"
+      },
+      "manifest_id": "TBD-kev_4b",
+      "commitment": "reax-s1/1:kev-4b:TBD-kev_4b",
+      "disk_gb": 13,
+      "notes": "max concurrency 1 (c8 parity FAIL)."
+    },
+    {
+      "id": "laya",
+      "name": "Laya 421M",
+      "pot": "pot-laya",
+      "status": "coming",
+      "weights": {
+        "repo": "convaiinnovations/laya",
+        "revision": "fd4f9dbcf4fde222fd43174bdd4c3b08b789e4e1",
+        "gated": false,
+        "size_gb": 1,
+        "cache_id": "laya",
+        "files": [
+          "config.json",
+          "encoder/config.json",
+          "model.safetensors",
+          "rl_agent_config.json",
+          "tokenizer/tokenizer.json",
+          "tokenizer/tokenizer_config.json"
+        ]
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-laya",
+        "digest": "sha256:8d62b33f641f0ce8aa73fdecb15c6fcbc01c13ad8dd97b34908c029215c7b01b",
+        "port": 8113,
+        "contract": "model-runtime/1"
+      },
+      "gpu": {
+        "class": "CPU",
+        "min_vram_gb": 0,
+        "count": 0,
+        "vendor": "none"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "machine",
+        "value": 5.3333,
+        "note": "Measured in validator-profile receipt pack 939e1ad0 (#87764). Admission pending fidelity calibration (#88457)."
+      },
+      "manifest_id": "TBD-laya",
+      "commitment": "reax-s1/1:laya:TBD-laya",
+      "disk_gb": 3,
+      "notes": "This bundled image serves on CPU using the torch backend.",
+      "accelerator": "none",
+      "tier": "cpu"
+    },
+    {
+      "id": "torchcast-decision-31b",
+      "name": "Torchcast Decision 31B",
+      "pot": "pot-torchcast-decision-31b",
+      "status": "coming",
+      "weights": {
+        "repo": "torchcast-ai/torchcast-decision-31b",
+        "revision": "9f59dd971a096d7082690a5cda5aa63561473fc9",
+        "gated": false,
+        "size_gb": 1
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-torchcast-decision-31b",
+        "digest": "sha256:TBD-torchcast-decision-31b",
+        "port": 8114,
+        "env": {
+          "REAX_MODEL": "torchcast-decision-31b",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "not measured yet"
+      },
+      "manifest_id": "TBD-torchcast_decision_31b",
+      "commitment": "reax-s1/1:torchcast-decision-31b:TBD-torchcast_decision_31b",
+      "disk_gb": 1,
+      "notes": "Weight size and disk requirement are placeholders, not measured."
+    },
+    {
+      "id": "pplx-decider-v1-3",
+      "name": "Perplexity Decider v1.3",
+      "pot": "pot-pplx-decider-v1-3",
+      "status": "coming",
+      "weights": {
+        "repo": "perplexity-ai/pplx-decider-v1.3",
+        "revision": "9c2ebb27470d3dec2ad7ab727727e40d142c7213",
+        "gated": false,
+        "size_gb": 1
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-pplx-decider-v1-3",
+        "digest": "sha256:TBD-pplx-decider-v1-3",
+        "port": 8115,
+        "env": {
+          "REAX_MODEL": "pplx-decider-v1-3",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "not measured yet"
+      },
+      "manifest_id": "TBD-pplx_decider_v1_3",
+      "commitment": "reax-s1/1:pplx-decider-v1-3:TBD-pplx_decider_v1_3",
+      "disk_gb": 1,
+      "notes": "Weight size and disk requirement are placeholders, not measured."
+    },
+    {
+      "id": "clef-flash",
+      "name": "Clef Flash",
+      "pot": "pot-clef-flash",
+      "status": "coming",
+      "weights": {
+        "repo": "Cloudflare/clef-flash",
+        "revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a",
+        "gated": false,
+        "size_gb": 1
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-clef-flash",
+        "digest": "sha256:TBD-clef-flash",
+        "port": 8116,
+        "env": {
+          "REAX_MODEL": "clef-flash",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "gpu": {
+        "class": "24 GB",
+        "min_vram_gb": 24,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "not measured yet"
+      },
+      "manifest_id": "TBD-clef_flash",
+      "commitment": "reax-s1/1:clef-flash:TBD-clef_flash",
+      "disk_gb": 1,
+      "notes": "Weight size and disk requirement are placeholders, not measured."
+    },
+    {
+      "id": "autotrust-decider-pro-35b",
+      "name": "AutoTrust Decider Pro 35B",
+      "pot": "pot-autotrust-decider-pro-35b",
+      "status": "coming",
+      "weights": {
+        "repo": "autotrust/AutoTrust-Decider-Pro-35B",
+        "revision": "a5d0d580bb9324f0f4c07dcba5c5ca91e813e7c9",
+        "gated": false,
+        "size_gb": 1
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-autotrust-decider-pro-35b",
+        "digest": "sha256:TBD-autotrust-decider-pro-35b",
+        "port": 8117,
+        "env": {
+          "REAX_MODEL": "autotrust-decider-pro-35b",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "not measured yet"
+      },
+      "manifest_id": "TBD-autotrust_decider_pro_35b",
+      "commitment": "reax-s1/1:autotrust-decider-pro-35b:TBD-autotrust_decider_pro_35b",
+      "disk_gb": 1,
+      "notes": "Weight size and disk requirement are placeholders, not measured."
+    },
+    {
+      "id": "mammoth-1",
+      "name": "mammoth-1",
+      "pot": "pot-mammoth-1",
+      "status": "coming",
+      "weights": {
+        "repo": "baselabs/mammoth-1",
+        "revision": "858aab610d4d124315ebf72d2f36c5e7341f758f",
+        "gated": false,
+        "size_gb": 1
+      },
+      "runtime": {
+        "image": "ghcr.io/reaxlabs/reax-model-mammoth-1",
+        "digest": "sha256:TBD-mammoth-1",
+        "port": 8118,
+        "env": {
+          "REAX_MODEL": "mammoth-1",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "gpu": {
+        "class": "96 GB",
+        "min_vram_gb": 96,
+        "count": 1,
+        "vendor": "NVIDIA"
+      },
+      "unit_throughput": {
+        "unit": "decisions_per_s",
+        "per": "gpu",
+        "value": null,
+        "note": "not measured yet"
+      },
+      "manifest_id": "TBD-mammoth_1",
+      "commitment": "reax-s1/1:mammoth-1:TBD-mammoth_1",
+      "disk_gb": 1,
+      "notes": "EU operators only. Weight size and disk requirement are placeholders, not measured."
+    }
+  ]
 }

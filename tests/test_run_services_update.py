@@ -11,6 +11,7 @@ from reaxlib import cmd_install as io, cmd_service as service, cmd_update as upd
 from reaxlib.result import Result
 
 D = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'releases/current.json').read_text())
+D['update']['auto_safe'] = True  # rollback mechanics; the bundled release itself is not auto-applied
 
 
 class ServiceUpdateTest(unittest.TestCase):

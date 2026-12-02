@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-02: pot-aware miner and the first five model pots
+
+- Release descriptor `1.2.0rc11.post8.22-pot1`: miner `ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c` (source f704451, not yet public). Inference Mining v2 pots `d3`, `karpo-31b`, `clef`, `blink-v03` and `torchcast-4b` are `live`; the other listed models are `coming`. Legacy pools, their runtime digests and manifests are unchanged.
+- Packaged model runtimes (read-only weights, per-revision `.runtime.lock`, staged `compose.yml`/`miner.env`), as described under 0.2.0 below, are first released in this tag.
+- This release is not applied by the daily update timer (`update.auto_safe: false`): set up a pot with `reaxctl up --model <id>` or `reaxctl switch --model <id>`. Legacy miners keep running unchanged.
+- **Compatibility:** kits before 0.2.1 reject this descriptor (0.1.x: `models` key; 0.2.0: model weights fields) and keep their validated cached or bundled release with a warning. Update the kit (the one-line installer now defaults to `v0.2.1`) to see and mine pot models.
+- The local-chain practice run (`--mode localnet`) needs `REAX_SOURCE_DIR` until the pot miner source is public; testnet/mainnet setups use the public image.
+
 ## 0.2.0 (unreleased): one-line setup and one-line model switch
 
 - `install.sh`: the one-line bootstrap (`curl -fsSL .../<tag>/install.sh | bash -s -- --model <id> [--eu]`). It checks OS, Python, git, Docker and the NVIDIA container toolkit and prints exact fix commands, clones the kit at a pinned tag, checks the commit (`--commit`, from a second place) and the bundled release descriptor, then runs `reaxctl up`. No sudo unless `--install-deps` (apt packages `git python3 python3-venv ca-certificates` only). It never touches a coldkey, never pays and never registers a hotkey. Running it again changes nothing.

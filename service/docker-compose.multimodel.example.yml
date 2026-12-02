@@ -54,7 +54,7 @@ services:
       - ${REAX_S1_CPU_WEIGHTS:?set REAX_S1_CPU_WEIGHTS to the s1-cpu weights directory}:/model:ro
     logging: {driver: json-file, options: {max-size: "50m", max-file: "5"}}
   miner:
-    image: ghcr.io/reaxlabs/reax-miner@sha256:4a492434622abfc8fc856439a9662da6649beb5a4cb9dbc6df4934a1560c73ff   # pin by digest for a final release
+    image: ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c   # pin by digest for a final release
     user: "${REAX_UID:?set REAX_UID=$(id -u)}:${REAX_GID:?set REAX_GID=$(id -g)}"
     init: true
     network_mode: host

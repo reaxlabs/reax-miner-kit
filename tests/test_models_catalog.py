@@ -18,9 +18,13 @@ class DescriptorModelsTest(unittest.TestCase):
         descriptor.validate(base_release())
         descriptor.validate(example_release())
 
-    def test_bundled_release_has_no_models_key(self):
-        # the portfolio is only in the example file; kits older than this change reject a descriptor with an unknown key
-        self.assertNotIn('models', base_release())
+    def test_bundled_release_lists_the_live_pots(self):
+        # kits before 0.2.1 reject this descriptor (0.1.x: models key, 0.2.0: model weights) and keep their validated
+        # cached/bundled release with a warning; pot models need kit 0.2.1 or newer, and this release is not auto-applied
+        release = base_release()
+        live = sorted(m['id'] for m in release['models'] if m['status'] == 'live')
+        self.assertEqual(live, ['blink-v03', 'clef', 'd3', 'karpo-31b', 'torchcast-4b'])
+        self.assertFalse(release['update']['auto_safe'])
 
     def test_example_models_are_all_coming_with_placeholders(self):
         example = example_release()
@@ -62,7 +66,8 @@ class DescriptorModelsTest(unittest.TestCase):
 
     def test_legacy_pools_map_to_models(self):
         release = base_release()
-        by_id = {e['id']: e for e in models.catalog(release)}
+        legacy = {p['id'] for p in release['pools']}
+        by_id = {e['id']: e for e in models.catalog(release) if e['id'] in legacy}
         self.assertEqual(sorted(by_id), ['s1-cpu', 's1-fast', 's1-lite', 's1-pro'])
         self.assertEqual(by_id['s1-fast']['pot'], 's1-fast')
         self.assertEqual(by_id['s1-fast']['runtime']['port'], 8101)
