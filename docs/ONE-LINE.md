@@ -101,7 +101,7 @@ The path is:
 3. Run the node in a TEE (confidential computing on, attestation checked by our validators); EU operators need it today. Tell REAX your hotkey address and GPU count so they are added to the EU operator registry.
 4. Offer as much parallelism as your hardware serves with answer quality that still passes the test.
 
-The answer test ships with the subnet (`reax-answertest`). `reaxctl answer-test` runs it from your `PATH` or from the miner image. While the subnet release does not contain it yet, the command exits 12 and says so, and `up --eu` continues with a warning instead of failing. `--eu` is remembered, so `switch` uses the answer test too.
+`reaxctl answer-test` looks for `reax-answertest` on your `PATH` or in the miner image. If the executable is missing, the command exits 12 and `up --eu` continues with a warning. Ask for the approved test package and complete the answer test before offering capacity for EU service. `--eu` is remembered, so `switch` uses the answer test too.
 
 TEE for everyone else: TEE-attested GPU-hours count 1.5x in every pot as soon as validators send scored traffic to the attested node (start confirmed in #92), and from 3 December 2026 a TEE is required in every pot if every listed model has at least two TEE operators on 30 November (all-or-nothing; global TEE nodes need no EU site) (rule 10 in [INFERENCE-MINING-V2.md](INFERENCE-MINING-V2.md)). TEE setup notes: [TEE-OPERATOR.md](TEE-OPERATOR.md).
 
