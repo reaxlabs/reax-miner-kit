@@ -5,7 +5,7 @@ Two commands cover the whole miner lifecycle on a machine:
 - **Set up:** one line installs the software, downloads the model and starts the miner.
 - **Switch:** one command moves the miner to another model. It rolls back if the new model fails its check.
 
-The kit never touches a coldkey, never pays and never registers a hotkey. Registration is the one step you do yourself, in your own wallet. Rewards are variable subnet emissions and can be zero.
+For mainnet mining, register the hotkey yourself in your own wallet. The kit handles the hotkey and the public coldkey address. Its separate localnet rehearsal uses disposable development identities and test funds. Rewards are variable subnet emissions and can be zero.
 
 ## Fresh machine
 
@@ -29,12 +29,12 @@ By giving `--model` on a mainnet install you approve setting up a mainnet miner,
 
 ### What you do yourself
 
-`up` stops with a clear message at the wallet and registration steps:
+`up` pauses if it needs a hotkey or a public coldkey address. Complete these steps for your first mainnet setup:
 
 1. `reaxctl wallet hotkey` creates a hotkey on this machine. It never shows a recovery phrase.
 2. `reaxctl wallet coldkeypub --ss58 <your public coldkey address>` imports the **public** address of your coldkey. Create the coldkey on another machine (Talisman or btcli). Never give a coldkey or recovery phrase to the kit or an agent.
 3. Register the hotkey at https://reax.dev/register/ in your own wallet. You approve and pay the fee.
-4. Run `reaxctl up --model s1-fast` again (or `reaxctl verify`). The miner already runs and starts serving by itself once the hotkey is registered.
+4. Run `reaxctl up --model s1-fast` again to finish starting the miner. If it already started and is waiting for registration, use `reaxctl verify` to check registration, the published commitment and validator activity.
 
 ### Look before you run
 
@@ -101,7 +101,7 @@ The path is:
 3. Run the node in a TEE (confidential computing on, attestation checked by our validators); EU operators need it today. Tell REAX your hotkey address and GPU count so they are added to the EU operator registry.
 4. Offer as much parallelism as your hardware serves with answer quality that still passes the test.
 
-The answer test ships with the subnet (`reax-answertest`). `reaxctl answer-test` runs it from your `PATH` or from the miner image. While the subnet release does not contain it yet, the command exits 12 and says so, and `up --eu` continues with a warning instead of failing. `--eu` is remembered, so `switch` uses the answer test too.
+`reaxctl answer-test` looks for `reax-answertest` on your `PATH` or in the miner image. If the executable is missing, the command exits 12 and `up --eu` continues with a warning. Ask for the approved test package and complete the answer test before offering capacity for EU service. `--eu` is remembered, so `switch` uses the answer test too.
 
 TEE for everyone else: TEE-attested GPU-hours count 1.5x in every pot as soon as validators send scored traffic to the attested node (start confirmed in #92), and from 3 December 2026 a TEE is required in every pot if every listed model has at least two TEE operators on 30 November (all-or-nothing; global TEE nodes need no EU site) (rule 10 in [INFERENCE-MINING-V2.md](INFERENCE-MINING-V2.md)). TEE setup notes: [TEE-OPERATOR.md](TEE-OPERATOR.md).
 
