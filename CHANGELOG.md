@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.3 — 2026-12-03: when a new pot slot starts earning
+
+- Documentation only; no code or release-descriptor change. `docs/INFERENCE-MINING-V2.md` now explains, with the
+  validator's actual settings, how long a new pot slot takes before it earns (about 4 passing rounds of 2 minutes, a
+  priority check for the first 40 checked answers, otherwise the next four-hour boundary, payouts about every 72
+  minutes) and why the runtime should be warm before the first probe. Found in the five-pot rehearsal on 3 December.
+- Includes the pot setup, registration and localnet practice clarifications merged after 0.2.2.
+- The one-line installer defaults to `v0.2.3`. The release descriptor is unchanged (`1.2.0rc11.post8.22-pot1`); kits
+  0.2.1 and 0.2.2 keep working.
+
 ## 0.2.2 — 2026-12-02: answer-test keeps the ladder receipt
 
 - `reaxctl answer-test` now keeps the `reax-answertest/1` concurrency ladder fields (admitted concurrency, levels, thresholds, golden items, cold starts) in its JSON receipt and summary. In 0.2.1 the summary showed `None/None` for ladder reports (BURST-K2). Pass/fail and exit codes are unchanged; output stays sanitized and marked untrusted.

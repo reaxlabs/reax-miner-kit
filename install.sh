@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # REAX miner kit: one-line installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.2/install.sh \
+#   curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.3/install.sh \
 #     | bash -s -- --model <id> [--eu] [--commit <40-hex commit from https://reax.dev/mine/>]
 #
 # What it does: checks this machine, clones the kit at a pinned tag, checks the commit, validates the release
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 # RELEASE: set to the tag this file is published under (the URL above names the same tag).
-DEFAULT_TAG="v0.2.2"
+DEFAULT_TAG="v0.2.3"
 KIT_URL="https://github.com/reaxlabs/reax-miner-kit.git"
 APT_PACKAGES=(git python3 python3-venv ca-certificates)
 DOCKER_DOC="https://docs.docker.com/engine/install/"
