@@ -150,6 +150,20 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
   and the corresponding miner release is available. Use `reaxctl switch --model <id>` to change models. The kit rolls
   back if the new model fails its self-check. The four existing pools enter a seven-day transition from the actual paid
   opening.
+- **How soon after I start does a new slot earn?** Not from its first answer. Validators send a round about every
+  2 minutes and check 3 of your answers per round against the reference. Your score is a running average in which each
+  checked round counts 10 %, and a pot pays only from a score of 0.3. From zero that takes 4 passing rounds in a row
+  (5 if your answers are slow), so about 10 minutes of answering. Your capacity counts once a surprise load probe on your
+  slot has been checked. The checks are not instant: the first 40 checked answers of a new slot (about 13 rounds) go
+  into a priority lane and are checked as soon as the reference reaches them; later answers wait for the next four-hour
+  boundary (00, 04, 08, 12, 16 or 20 UTC). Payouts are then set about every 72 minutes (360 blocks). So plan for the
+  first payout in a new pot to arrive a few hours after you start, not minutes: if you start at 14:00 UTC, the next
+  four-hour boundary is 16:00 UTC and the next payout setting follows within about 72 minutes. Each round your slot
+  misses lowers its score by 10 % of its current value, so keep it answering.
+- **What should I do before the first probes?** Let the model finish loading and warm up before your miner answers
+  validators. A slot that has never been measured can be probed in the next round it answers, and a probe counts only
+  what your server actually answers in that window, so a cold server shows little or no capacity until a later probe
+  (probes run about every 20 minutes). If you start the runtime yourself, send it a few requests first.
 - **Do I need a seat or approval for a global pot?** No. Global pots are permissionless. Only the EU layer needs an
   agreement.
 - **Can I test a pot model before the start?** The kit is out now, but pot models appear in `reaxctl models` (and in
@@ -252,7 +266,7 @@ REAX 1.3 is outside the v2 pots for now. A model opens after its reference check
 
 ## How to start
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.2/install.sh \
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.3/install.sh \
   | bash -s -- --model <model id> --commit <commit announced at https://reax.dev/mine/>
 ./reaxctl models                     # every model, what it needs, whether this machine fits
 ./reaxctl switch --model <model id>  # move to another model; rolls back if the new model fails its check
