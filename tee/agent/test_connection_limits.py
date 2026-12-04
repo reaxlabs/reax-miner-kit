@@ -296,7 +296,7 @@ def decide(httpd, source, body=b'{"request_id":"r1"}'):
     conn = http.client.HTTPSConnection(*httpd.server_address, timeout=5,
                                       context=ssl._create_unverified_context(), source_address=(source, 0))
     try:
-        conn.request('POST', '/s1/decide', body=body, headers=dict(AUTH))
+        conn.request('POST', '/v1/s1/decide', body=body, headers=dict(AUTH))
         response = conn.getresponse()
         return response.status, response.read()
     finally:

@@ -1,4 +1,4 @@
-"""Optional POST /s1/decide: pinned-TLS pass-through to the loopback pot workload (fake upstream on 127.0.0.1).
+"""Optional POST /v1/s1/decide: pinned-TLS pass-through to the loopback pot workload (fake upstream on 127.0.0.1).
 
 Synthetic fixtures only; nothing leaves 127.0.0.0/8."""
 import http.client
@@ -94,7 +94,7 @@ def service(upstream):
     thread.join()
 
 
-def call(httpd, method='POST', path='/s1/decide', body=b'{"request_id":"r1"}', headers=None, source='127.0.0.1',
+def call(httpd, method='POST', path='/v1/s1/decide', body=b'{"request_id":"r1"}', headers=None, source='127.0.0.1',
          timeout=10):
     conn = http.client.HTTPSConnection('127.0.0.1', httpd.server_port, timeout=timeout,
                                        context=ssl._create_unverified_context(), source_address=(source, 0))
@@ -132,7 +132,7 @@ def test_pass_through_status_body_and_auth_headers(service, upstream):
     assert dict(headers)['X-Bittensor-Signature'] == '0xresp'
     assert dict(headers).get('Server', '').startswith('BaseHTTP')   # the agent's own, not the workload's
     path, seen_headers, seen_body = upstream.seen[0]
-    assert path == '/s1/decide' and seen_body == b'{"request_id":"r1"}'
+    assert path == '/v1/s1/decide' and seen_body == b'{"request_id":"r1"}'
     seen = dict(seen_headers)
     for k, v in AUTH.items():
         assert seen[k] == v
@@ -162,7 +162,7 @@ def test_header_allowlist_drops_everything_else(service, upstream):
 
 def test_duplicate_auth_header_refused(service, upstream):
     httpd, _ = service
-    req = (b'POST /s1/decide HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\nX-Bittensor-Hotkey: a\r\n'
+    req = (b'POST /v1/s1/decide HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\nX-Bittensor-Hotkey: a\r\n'
            b'X-Bittensor-Hotkey: b\r\n\r\n{}')
     assert raw_call(httpd, req)[0] == 400
     assert not upstream.seen
@@ -172,11 +172,11 @@ def test_request_size_limits(service, upstream):
     httpd, _ = service
     assert call(httpd, body=b'x' * server.POT_MAX_REQUEST)[0] == 200
     upstream.seen.clear()
-    big = b'POST /s1/decide HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n' % (server.POT_MAX_REQUEST + 1)
+    big = b'POST /v1/s1/decide HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n' % (server.POT_MAX_REQUEST + 1)
     assert raw_call(httpd, big)[0] == 413
-    chunked = b'POST /s1/decide HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n'
+    chunked = b'POST /v1/s1/decide HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n'
     assert raw_call(httpd, chunked)[0] == 400
-    nolen = b'POST /s1/decide HTTP/1.1\r\nHost: x\r\n\r\n'
+    nolen = b'POST /v1/s1/decide HTTP/1.1\r\nHost: x\r\n\r\n'
     assert raw_call(httpd, nolen)[0] == 400
     assert not upstream.seen
 
@@ -333,8 +333,8 @@ def test_attest_unchanged_and_allowlist_only_on_attest_and_healthz(service, upst
     assert call(httpd, path='/attest', body=b'not json', headers={}, source='127.0.0.3')[0:1] == (403,)
     assert call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.3')[0] == 403
     assert call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.2')[0] == 200
-    assert call(httpd, source='127.0.0.3')[0] == 200   # /s1/decide is not IP-filtered
-    assert call(httpd, method='GET', path='/s1/decide', headers={}, source='127.0.0.2')[0] == 404
+    assert call(httpd, source='127.0.0.3')[0] == 200   # /v1/s1/decide is not IP-filtered
+    assert call(httpd, method='GET', path='/v1/s1/decide', headers={}, source='127.0.0.2')[0] == 404
     assert call(httpd, path='/other', source='127.0.0.2')[0] == 404
     assert len(calls) == 1
 
@@ -377,10 +377,10 @@ def test_disabled_by_default_is_attestation_only(upstream):
         assert call(httpd, method='GET', path='/healthz', headers={})[0] == 200
         # the 0.2.4 allowlist behaviour is unchanged: refused at connection level, every path
         httpd.allowed = (server.ipaddress.ip_network('127.0.0.2/32'),)
-        for path in ('/attest', '/s1/decide', '/other'):
+        for path in ('/attest', '/v1/s1/decide', '/other'):
             assert call(httpd, path=path, source='127.0.0.3')[0] == 403
         assert call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.3')[0] == 403
-        assert call(httpd, path='/s1/decide', source='127.0.0.2')[0] == 404
+        assert call(httpd, path='/v1/s1/decide', source='127.0.0.2')[0] == 404
         assert len(calls) == 1
     finally:
         httpd.shutdown()

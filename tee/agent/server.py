@@ -61,15 +61,15 @@ def validator_allow():
         raise ValueError('SN92_VALIDATOR_ALLOW must contain CIDRs')
     return tuple(ipaddress.ip_network(part.strip(), strict=False) for part in value.split(','))
 
-# Optional pot endpoint POST /s1/decide. Off unless SN92_POT_UPSTREAM is set; with it unset the agent serves
+# Optional pot endpoint POST /v1/s1/decide. Off unless SN92_POT_UPSTREAM is set; with it unset the agent serves
 # /attest and /healthz exactly as before.
 REQUEST_DEADLINE = 30      # absolute per-connection deadline after the TLS handshake (unchanged from 0.2.4)
-POT_PATH = '/s1/decide'
+POT_PATH = '/v1/s1/decide'
 POT_UPSTREAM_ENV = 'SN92_POT_UPSTREAM'
 POT_MAX_REQUEST = 256 * 1024
 POT_MAX_RESPONSE = 1024 * 1024
 POT_UPSTREAM_TIMEOUT = 30
-POT_DEADLINE = 45          # absolute per-connection deadline once a /s1/decide request is being served
+POT_DEADLINE = 45          # absolute per-connection deadline once a /v1/s1/decide request is being served
 POT_MAX_CONCURRENCY = 8
 # btauth/1 (bittensor.http_auth) headers. Everything else from the client (Host, Cookie, X-Forwarded-*, hop-by-hop,
 # Transfer-Encoding, ...) is dropped; the workload verifies the signature over method, path, body and these headers.
@@ -201,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
     def source_allowed(self):
         # Without the pot proxy the connection-level check in process_request_thread has already refused disallowed
-        # sources. With it, SN92_VALIDATOR_ALLOW guards everything except POST /s1/decide: many validators call it
+        # sources. With it, SN92_VALIDATOR_ALLOW guards everything except POST /v1/s1/decide: many validators call it
         # and the workload authenticates the signed request itself.
         allowed = getattr(self.server, 'allowed', None)
         if allowed is None or any(ipaddress.ip_address(self.client_address[0]) in net for net in allowed):
@@ -496,7 +496,7 @@ class AttestationServer(ThreadingHTTPServer):
                     arm(max(0, request_deadline - time.monotonic()))
                     connection.settimeout(REQUEST_DEADLINE)
                 self.local.headers_complete = headers_complete
-                self.local.extend = arm   # POST /s1/decide raises the absolute deadline to POT_DEADLINE
+                self.local.extend = arm   # POST /v1/s1/decide raises the absolute deadline to POT_DEADLINE
                 # The allowlist is applied per route in Handler: /attest and /healthz only.
                 self.finish_request(connection, client_address)
             else:
