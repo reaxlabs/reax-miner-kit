@@ -12,7 +12,7 @@ For mainnet mining, register the hotkey yourself in your own wallet. The kit han
 Pick a model first. The line below uses `s1-fast`. To see every model with what it needs and whether this machine fits, run the same line with `--list` instead of `--model`: it only clones the kit and prints the list. Then run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.3/install.sh \
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.4/install.sh \
   | bash -s -- --model s1-fast --commit <commit announced at https://reax.dev/mine/>
 ```
 
@@ -90,7 +90,7 @@ Two things to know. A new model means a new pot: your score there starts from ze
 An EU contract operator proves its answers with the **answer test**, not with bit identity. Use `--eu`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.3/install.sh \
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.4/install.sh \
   | bash -s -- --model s1-pro --eu --commit <commit>
 ```
 

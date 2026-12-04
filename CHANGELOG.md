@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.4 — 2026-12-04: pot miners start although the release has no self-check answers for pots
+
+- `reaxctl up` and `reaxctl switch` no longer stop at the self-check for the pot models. Release
+  `1.2.0rc11.post8.22-pot1` ships self-check reference answers only for s1-fast and s1-pro, so `reax-selfcheck`
+  refused d3, karpo-31b, clef, blink-v03 and torchcast-4b ("no reference answers for <model> manifest <id> in this
+  release") and the miner never started. Exactly that refusal now counts as *skipped* with a warning, as the EU answer
+  test already did; every other self-check failure still stops before the miner. The validators check pot answers
+  against the pinned reference (deferred verification), so run only the exact kit runtime.
+- No miner or runtime image change, no release-descriptor change (`1.2.0rc11.post8.22-pot1`); nothing that is running
+  is recreated. To update, rerun the one-line installer with `v0.2.4` in the URL, your usual options and
+  `--commit <v0.2.4 commit>` (it reruns `up` and skips finished steps), or in the kit folder run
+  `git fetch --tags && git checkout v0.2.4`, then `reaxctl up --model <pot>`. (`git pull` does not work in an
+  installer checkout: it is a detached tag.)
+
 ## 0.2.3 — 2026-12-03: when a new pot slot starts earning
 
 - Documentation only; no code or release-descriptor change. `docs/INFERENCE-MINING-V2.md` now explains, with the
