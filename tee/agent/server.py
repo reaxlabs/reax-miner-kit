@@ -6,6 +6,7 @@ import http.client
 import ipaddress
 import json
 import logging
+import math
 import os
 import re
 import socket
@@ -181,6 +182,14 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *args):
         pass
+    def parse_request(self):
+        parsed = super().parse_request()
+        if parsed:
+            # Pot proxy only: request line and headers are complete, so the header budget gives way to the body budget.
+            headers_complete = getattr(getattr(self.server, 'local', None), 'headers_complete', None)
+            if headers_complete is not None:
+                headers_complete()
+        return parsed
     def reply(self, status, obj):
         body = json.dumps(obj, separators=(',', ':')).encode()
         self.send_response(status)
@@ -352,14 +361,94 @@ class PotProxy:
         self.slots = threading.BoundedSemaphore(concurrency)
 
 
+class ConnectionLimits:
+    """Admission budgets shared by all listeners, applied before any thread or TLS work (pot proxy enabled only).
+
+    Only untrusted sources (outside SN92_VALIDATOR_ALLOW) consume the public pool and the per-source cap. All sources
+    consume the global pool, so validators can use spare public slots as well as their reservation. Source addresses
+    are transient accounting keys, never counter labels or log content.
+    """
+    def __init__(self, max_conn=None, reserved_conn=None, per_ip=None):
+        self.max_conn = int(os.environ.get('SN92_MAX_CONN', '64')) if max_conn is None else max_conn
+        self.reserved_conn = int(os.environ.get('SN92_RESERVED_CONN', '8')) if reserved_conn is None else reserved_conn
+        self.per_ip = int(os.environ.get('SN92_MAX_CONN_PER_IP', '16')) if per_ip is None else per_ip
+        if self.max_conn < 1 or not 0 <= self.reserved_conn <= self.max_conn or self.per_ip < 1:
+            raise ValueError('invalid connection limits')
+        self.lock = threading.Lock()
+        self._connections = {}
+        self._sources = {}
+        self._public = 0
+        self.rejected = {'total': 0, 'reserved': 0, 'source': 0}
+
+    @property
+    def active(self):
+        with self.lock:
+            return len(self._connections)
+
+    def acquire(self, request, source, trusted, reserve):
+        with self.lock:
+            reason = None
+            if len(self._connections) >= self.max_conn:
+                reason = 'total'
+            elif not trusted and self._public >= self.max_conn - (self.reserved_conn if reserve else 0):
+                reason = 'reserved'
+            elif not trusted and self._sources.get(source, 0) >= self.per_ip:
+                reason = 'source'
+            if reason is not None:
+                self.rejected[reason] += 1
+                return False
+            self._connections[request] = (source, trusted)
+            if not trusted:
+                self._public += 1
+                self._sources[source] = self._sources.get(source, 0) + 1
+            return True
+
+    def release(self, request):
+        with self.lock:
+            source, trusted = self._connections.pop(request)
+            if not trusted:
+                self._public -= 1
+                self._sources[source] -= 1
+                if not self._sources[source]:
+                    del self._sources[source]
+
+
 class AttestationServer(ThreadingHTTPServer):
     daemon_threads = True
     pot = None
     allowed = None
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, connection_limits=None, header_timeout=10, **kwargs):
+        if not math.isfinite(header_timeout) or header_timeout <= 0:
+            raise ValueError('invalid header timeout')
+        # Not built here: with the pot proxy off the limiter is never used, so SN92_MAX_CONN* are never read.
+        self._connection_limits = connection_limits
+        self._limits_lock = threading.Lock()
+        self.header_timeout = header_timeout
         self.local = threading.local()
         super().__init__(*args, **kwargs)
+
+    @property
+    def connection_limits(self):
+        with self._limits_lock:
+            if self._connection_limits is None:
+                self._connection_limits = ConnectionLimits()
+            return self._connection_limits
+
+    def process_request(self, request, client_address):
+        # Attestation-only (SN92_POT_UPSTREAM unset): no admission control, exactly as in 0.2.4.
+        if self.pot is None:
+            return super().process_request(request, client_address)
+        allowed = self.allowed
+        trusted = bool(allowed) and any(ipaddress.ip_address(client_address[0]) in net for net in allowed)
+        if not self.connection_limits.acquire(request, client_address[0], trusted, reserve=bool(allowed)):
+            self.close_request(request)  # no TLS, response, thread, or address-bearing log
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.connection_limits.release(request)
+            raise
 
     def process_request_thread(self, request, client_address):
         connection = request
@@ -367,6 +456,7 @@ class AttestationServer(ThreadingHTTPServer):
         deadline_lock = threading.Lock()
         deadline = 0
         expired = False
+        limited = self.pot is not None   # same value as in process_request: the pot is fixed before serving starts
 
         def expire():
             nonlocal expired
@@ -394,32 +484,49 @@ class AttestationServer(ThreadingHTTPServer):
                 timer.start()
 
         try:
-            connection = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
-            connection.settimeout(10)
-            connection.do_handshake()
-            connection.settimeout(30)
-            # A socket timeout alone resets on each read; close at the absolute deadline.
-            arm(REQUEST_DEADLINE)
-            # Only POST /s1/decide (pot proxy enabled) raises this to POT_DEADLINE once its body has been read.
-            self.local.extend = arm
-            # Without the pot proxy a source outside SN92_VALIDATOR_ALLOW is refused here, as before; with it the
-            # allowlist is applied per route in Handler.
-            if self.pot is None and self.allowed is not None and not any(ipaddress.ip_address(client_address[0]) in net for net in self.allowed):
-                body = b'{"error":"forbidden"}'
-                connection.sendall(b'HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: ' + str(len(body)).encode() + b'\r\nConnection: close\r\n\r\n' + body)
-            else:
+            if limited:
+                # One absolute deadline covers TLS AND the request line/headers: a peer sending a byte at a time
+                # cannot keep either stage alive indefinitely.
+                arm(self.header_timeout)
+                request.settimeout(self.header_timeout)
+                connection = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
+                connection.do_handshake()
+                request_deadline = time.monotonic() + REQUEST_DEADLINE
+                def headers_complete():
+                    arm(max(0, request_deadline - time.monotonic()))
+                    connection.settimeout(REQUEST_DEADLINE)
+                self.local.headers_complete = headers_complete
+                self.local.extend = arm   # POST /s1/decide raises the absolute deadline to POT_DEADLINE
+                # The allowlist is applied per route in Handler: /attest and /healthz only.
                 self.finish_request(connection, client_address)
+            else:
+                connection = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
+                connection.settimeout(10)
+                connection.do_handshake()
+                connection.settimeout(30)
+                # A socket timeout alone resets on each read; close at the absolute deadline.
+                arm(REQUEST_DEADLINE)
+                if self.allowed is not None and not any(ipaddress.ip_address(client_address[0]) in net for net in self.allowed):
+                    body = b'{"error":"forbidden"}'
+                    connection.sendall(b'HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: ' + str(len(body)).encode() + b'\r\nConnection: close\r\n\r\n' + body)
+                else:
+                    self.finish_request(connection, client_address)
         except (OSError, ssl.SSLError):
             pass
         except Exception:
             self.handle_error(connection, client_address)
         finally:
             self.local.extend = None
+            self.local.headers_complete = None
             with deadline_lock:
                 deadline = float('inf')
                 if timer is not None:
                     timer.cancel()
-            self.shutdown_request(connection)
+            try:
+                self.shutdown_request(connection)
+            finally:
+                if limited:
+                    self.connection_limits.release(request)
 
     def handle_error(self, request, client_address):
         log('request handling failed', 'error')
@@ -458,6 +565,8 @@ def main():
     allowed = validator_allow()
     pot = pot_upstream()
     pot = PotProxy(*pot) if pot else None
+    # Only the pot proxy widens who may connect, so only it gets admission control (invalid limits refuse to start).
+    connection_limits = ConnectionLimits() if pot else None
     context, tls_hash = tls_context(os.environ.get('SN92_TLS_TMPDIR', '/run/sn92/tls'))
     agent = Agent(tls_hash, workload_file(os.environ.get('SN92_WORKLOAD_CONFIG', '/etc/sn92/workload.json')), wg_key(), hotkey)
     host = os.environ.get('SN92_LISTEN_HOST', '0.0.0.0')
@@ -469,7 +578,7 @@ def main():
     running = []
     try:
         for address in hosts:
-            server = AttestationServer((address, port), Handler)
+            server = AttestationServer((address, port), Handler, connection_limits=connection_limits)
             servers.append(server)
             server.agent = agent
             server.context, server.allowed, server.pot = context, allowed, pot

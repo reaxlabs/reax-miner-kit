@@ -95,8 +95,16 @@ loopback address before enabling the proxy.
   1 MiB (502), 30-second total upstream deadline (504), 8 concurrent upstream calls (503 `busy`). Upstream refused or
   down: 503 `upstream unavailable`. Once the request body has been read, the connection deadline is raised from 30 to
   45 seconds.
-- With the proxy enabled, `SN92_VALIDATOR_ALLOW` still guards `/attest` and `/healthz`, but not `/s1/decide`: validators
+- With the proxy enabled, `SN92_VALIDATOR_ALLOW` still guards `/attest` and `/healthz`, but not `/s1/decide` (which
+  is held to the connection limits above): validators
   are many and the workload authenticates the signed request itself. Without the proxy, the allowlist is applied to
   every request as before.
+- Connection limits (proxy enabled only): before any TLS work or thread, every new connection is counted against a
+  global cap (`SN92_MAX_CONN`, default 64), a per-source cap for sources outside `SN92_VALIDATOR_ALLOW`
+  (`SN92_MAX_CONN_PER_IP`, default 16) and a reserve for allowlisted sources (`SN92_RESERVED_CONN`, default 8; the
+  public pool is `SN92_MAX_CONN` minus the reserve, and there is no reserve when no allowlist is set). A refused
+  connection is closed at once, without a response or a log line. TLS handshake plus request line and headers must
+  complete within 10 seconds in total; the 30-second request deadline then applies as before. Invalid limit values
+  refuse to start. With the proxy off none of this applies (no limits, and the variables are not read).
 - The agent never logs request or response bodies, headers, addresses or nonces.
 - The agent does not authenticate the caller; the workload must verify the `btauth` signature.
