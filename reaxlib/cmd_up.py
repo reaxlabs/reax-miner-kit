@@ -12,6 +12,7 @@ The kit never creates or reads a coldkey, never pays and never registers a hotke
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 
@@ -196,7 +197,23 @@ def verify_runtime(args, home, config, mode, eu):
             return result, 'skipped'
         return result, 'ok' if result.ok else 'failed'
     result = cmd_selfcheck.selfcheck(a, home, config, start=False)
+    if not result.ok and no_selfcheck_reference(result):
+        # The release ships no self-check answers for this model (the pot models of 1.2.0rc11.post8.22-pot1): the
+        # validators check the answers against the pinned reference instead. Not a failure of the operator's setup.
+        result.summary = NO_REFERENCE_TEXT.format(config.get('pool') or 'this model')
+        return result, 'skipped'
     return result, 'ok' if result.ok else 'failed'
+
+
+NO_REFERENCE = re.compile(r'no reference answers for \S+ manifest \S+ in this release')
+NO_REFERENCE_TEXT = ('This release has no self-check reference answers for {}. The validators check your answers against '
+                     'the pinned reference instead, so run only the exact kit runtime.')
+
+
+def no_selfcheck_reference(result):
+    """True only for the miner image's "no reference answers for <model> manifest <id> in this release" refusal."""
+    error = (result.data or {}).get('error') if isinstance(result.data, dict) else None
+    return result.exit_code == 10 and isinstance(error, str) and NO_REFERENCE.search(error) is not None
 
 
 def wait_status(home, config, key, seconds):

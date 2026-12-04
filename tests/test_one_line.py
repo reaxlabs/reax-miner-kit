@@ -397,6 +397,33 @@ class UpRunTest(Harness):
         self.assertTrue(any('not part of this release yet' in w for w in result.warnings))
         self.assertEqual(self.selfchecks, 0)
 
+    def test_pot_without_selfcheck_reference_continues_with_a_warning(self):
+        # 1.2.0rc11.post8.22-pot1 ships self-check answers only for s1-fast/s1-pro; pot miners must still start (CoS #118513)
+        self.make_wallet()
+        self.selfcheck_result = Result('selfcheck', 'blocked', 'The self-check cannot run: no reference answers for d3 manifest d34b3e69 in this release',
+                                       data={'error': 'no reference answers for d3 manifest d34b3e69 in this release'}, exit_code=10)
+        result = self.run_up()
+        self.assertTrue(result.ok)
+        self.assertEqual(self.step_status(result)['selfcheck'], 'skipped')
+        self.assertTrue(any('no self-check reference answers' in w for w in result.warnings))
+        self.assertIn(('up', '-d'), self.compose_calls)
+
+    def test_other_blocked_selfcheck_still_stops(self):
+        self.make_wallet()
+        self.selfcheck_result = Result('selfcheck', 'blocked', 'The self-check cannot run: runtime sidecar at http://127.0.0.1:8106 is not healthy',
+                                       data={'error': 'runtime sidecar at http://127.0.0.1:8106 is not healthy'}, exit_code=10)
+        result = self.run_up()
+        self.assertEqual(result.code(), 10)
+        self.assertNotIn(('up', '-d'), self.compose_calls)
+
+    def test_failed_selfcheck_with_reference_text_in_numbers_still_stops(self):
+        self.make_wallet()
+        self.selfcheck_result = Result('selfcheck', 'error', 'Reference self-check failed: 3/10 answered.',
+                                       data={'error': 'no reference answers for d3 manifest d34b3e69 in this release'}, exit_code=20)
+        result = self.run_up()
+        self.assertEqual(result.code(), 20)
+        self.assertNotIn(('up', '-d'), self.compose_calls)
+
     def test_eu_failed_answer_test_stops(self):
         self.make_wallet()
         self.answer_result = Result('answer-test', 'error', 'Answer test failed: 6/10 answered.', exit_code=20)
