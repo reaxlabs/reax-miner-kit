@@ -294,9 +294,12 @@ class Handler(BaseHTTPRequestHandler):
         """Returns (status, headers, body) or (None, (error_status, error_obj), None). Total deadline pot.timeout."""
         conn = http.client.HTTPConnection(pot.host, pot.port, timeout=pot.timeout)
         expired = threading.Event()
+        upstream_socket = None
+        resp = None
+
         def expire():
             expired.set()
-            sock = conn.sock
+            sock = upstream_socket if upstream_socket is not None else conn.sock
             if sock is not None:
                 try:
                     sock.shutdown(socket.SHUT_RDWR)
@@ -308,6 +311,10 @@ class Handler(BaseHTTPRequestHandler):
         stage = 'connect'
         try:
             conn.request('POST', POT_PATH, body=body, headers=forward)
+            # HTTPConnection may detach the socket when a response will close it.
+            upstream_socket = conn.sock
+            if expired.is_set():
+                raise TimeoutError
             stage = 'response'
             resp = conn.getresponse()
             length = resp.getheader('Content-Length')
@@ -350,7 +357,11 @@ class Handler(BaseHTTPRequestHandler):
             return None, (502, {'error':'upstream failed'}), None
         finally:
             timer.cancel()
-            conn.close()
+            try:
+                if resp is not None:
+                    resp.close()
+            finally:
+                conn.close()
 
 
 class PotProxy:

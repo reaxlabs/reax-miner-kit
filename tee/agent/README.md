@@ -93,8 +93,8 @@ loopback address before enabling the proxy.
   `Content-Length`, `Connection: close`, `Server`, `Date`.
 - Limits: request body at most 256 KiB (413), `Content-Length` required and no `Transfer-Encoding` (400), response at most
   1 MiB (502), 30-second total upstream deadline (504), 8 concurrent upstream calls (503 `busy`). Upstream refused or
-  down: 503 `upstream unavailable`. Once the request body has been read, the connection deadline is raised from 30 to
-  45 seconds.
+  down: 503 `upstream unavailable`. After reading the request body, the proxy sets a separate 45-second client connection
+  deadline for forwarding and replying.
 - With the proxy enabled, `SN92_VALIDATOR_ALLOW` still guards `/attest` and `/healthz`, but not `/v1/s1/decide` (which
   is held to the connection limits above): validators
   are many and the workload authenticates the signed request itself. Without the proxy, the allowlist is applied to

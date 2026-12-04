@@ -233,9 +233,12 @@ def test_upstream_timeout_is_504(upstream):
         thread.join()
 
 
-def test_upstream_trickle_hits_total_deadline(upstream):
+@pytest.mark.parametrize('connection_close', [False, True])
+def test_upstream_trickle_hits_total_deadline(upstream, connection_close):
     def trickle(h, b):
         h.send_response(200)
+        if connection_close:
+            h.send_header('Connection', 'close')
         h.send_header('Content-Length', '100')
         h.end_headers()
         try:
