@@ -9,8 +9,10 @@
   test already did; every other self-check failure still stops before the miner. The validators check pot answers
   against the pinned reference (deferred verification), so run only the exact kit runtime.
 - No miner or runtime image change, no release-descriptor change (`1.2.0rc11.post8.22-pot1`); nothing that is running
-  is recreated. Update with `git pull` in the kit (or the one-line installer, which now defaults to `v0.2.4`), then
-  `reaxctl up --model <pot>`.
+  is recreated. To update, rerun the one-line installer with `v0.2.4` in the URL, your usual options and
+  `--commit <v0.2.4 commit>` (it reruns `up` and skips finished steps), or in the kit folder run
+  `git fetch --tags && git checkout v0.2.4`, then `reaxctl up --model <pot>`. (`git pull` does not work in an
+  installer checkout: it is a detached tag.)
 
 ## 0.2.3 — 2026-12-03: when a new pot slot starts earning
 
