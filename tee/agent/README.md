@@ -62,3 +62,41 @@ curl -k https://127.0.0.1:8443/healthz
 ```
 
 The health response is `{"ok":true}`. The key exists in memory and briefly in a private directory on `/run` tmpfs, with files unlinked after loading. The validator must capture the self-signed TLS certificate's SPKI on its own connection and verify the evidence binding. Empty SNP auxiliary data is expected on Verda; the validator must obtain the VCEK independently. This service does not implement the gateway or key release.
+
+## Optional pot endpoint: `POST /s1/decide`
+
+Off by default. Without `SN92_POT_UPSTREAM` the agent serves only `POST /attest` and `GET /healthz`, with the source
+allowlist and the 30-second connection deadline exactly as described above.
+
+Set `SN92_POT_UPSTREAM` in `/etc/sn92/agent.env` to also serve `POST /s1/decide` on the same TLS listener and key
+(port 8443, the attested `tls_spki_sha256`), so a validator can score pot traffic on a connection pinned to the attested
+key. The value must be `http://<loopback IP literal>:<port>` (no names, no TLS, no path, no credentials); anything else,
+including an empty value, makes the agent refuse to start. The agent passes the request to that address with the path
+`/s1/decide` unchanged, so the Bittensor `btauth` signature over the path still verifies; the workload must accept that
+path.
+
+Example for the kit's miner at its default port (the kit's `miner_port` default is 8091, see
+`reaxlib/cmd_install.py` and `service/miner.env.example`; use your own `REAX_MINER_PORT` if you changed it):
+
+```sh
+# /etc/sn92/agent.env
+SN92_POT_UPSTREAM=http://127.0.0.1:8091
+```
+
+The kit does not contain the miner image, so confirm on your node that the workload answers `/s1/decide` on that
+loopback address before enabling the proxy.
+
+- Forwarded request headers: only `X-Bittensor-{Version,Hotkey,Receiver,Nonce,Crypto,Signature}`, plus
+  `Content-Type: application/json` and `Content-Length`. A duplicated auth header is refused (400). Everything else
+  (Host, Cookie, Authorization, X-Forwarded-*, hop-by-hop) is dropped.
+- Returned headers: upstream status, `Content-Type` and the same `X-Bittensor-*` headers, plus the agent's own
+  `Content-Length`, `Connection: close`, `Server`, `Date`.
+- Limits: request body at most 256 KiB (413), `Content-Length` required and no `Transfer-Encoding` (400), response at most
+  1 MiB (502), 30-second total upstream deadline (504), 8 concurrent upstream calls (503 `busy`). Upstream refused or
+  down: 503 `upstream unavailable`. Once the request body has been read, the connection deadline is raised from 30 to
+  45 seconds.
+- With the proxy enabled, `SN92_VALIDATOR_ALLOW` still guards `/attest` and `/healthz`, but not `/s1/decide`: validators
+  are many and the workload authenticates the signed request itself. Without the proxy, the allowlist is applied to
+  every request as before.
+- The agent never logs request or response bodies, headers, addresses or nonces.
+- The agent does not authenticate the caller; the workload must verify the `btauth` signature.

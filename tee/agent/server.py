@@ -2,6 +2,7 @@
 import base64
 import datetime as dt
 import hashlib
+import http.client
 import ipaddress
 import json
 import logging
@@ -16,6 +17,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -57,6 +59,45 @@ def validator_allow():
     if not value.strip():
         raise ValueError('SN92_VALIDATOR_ALLOW must contain CIDRs')
     return tuple(ipaddress.ip_network(part.strip(), strict=False) for part in value.split(','))
+
+# Optional pot endpoint POST /s1/decide. Off unless SN92_POT_UPSTREAM is set; with it unset the agent serves
+# /attest and /healthz exactly as before.
+REQUEST_DEADLINE = 30      # absolute per-connection deadline after the TLS handshake (unchanged from 0.2.4)
+POT_PATH = '/s1/decide'
+POT_UPSTREAM_ENV = 'SN92_POT_UPSTREAM'
+POT_MAX_REQUEST = 256 * 1024
+POT_MAX_RESPONSE = 1024 * 1024
+POT_UPSTREAM_TIMEOUT = 30
+POT_DEADLINE = 45          # absolute per-connection deadline once a /s1/decide request is being served
+POT_MAX_CONCURRENCY = 8
+# btauth/1 (bittensor.http_auth) headers. Everything else from the client (Host, Cookie, X-Forwarded-*, hop-by-hop,
+# Transfer-Encoding, ...) is dropped; the workload verifies the signature over method, path, body and these headers.
+POT_AUTH_HEADERS = ('X-Bittensor-Version', 'X-Bittensor-Hotkey', 'X-Bittensor-Receiver', 'X-Bittensor-Nonce',
+                    'X-Bittensor-Crypto', 'X-Bittensor-Signature')
+_AUTH_LOWER = {h.lower(): h for h in POT_AUTH_HEADERS}
+
+
+def pot_upstream(value=None):
+    """(host, port) of the loopback-only pot workload, or None when the proxy is not enabled.
+
+    The proxy is opt-in: an unset SN92_POT_UPSTREAM disables it. A set but invalid value (including an empty one)
+    refuses to start, so a typo cannot silently switch the endpoint off or point it somewhere else."""
+    raw = os.environ.get(POT_UPSTREAM_ENV) if value is None else value
+    if raw is None:
+        return None
+    if not raw or len(raw) > 64 or not raw.isascii() or any(c.isspace() for c in raw):
+        raise ValueError('SN92_POT_UPSTREAM must be http://<loopback IP>:<port>')
+    url = urlsplit(raw)
+    try:
+        port = url.port
+        addr = ipaddress.ip_address(url.hostname or '')
+    except ValueError:
+        raise ValueError('SN92_POT_UPSTREAM must be http://<loopback IP>:<port>') from None
+    if (url.scheme != 'http' or not addr.is_loopback or port is None or not 0 < port < 65536 or url.username
+            or url.password or url.path not in ('', '/') or url.query or url.fragment):
+        raise ValueError('SN92_POT_UPSTREAM must be http://<loopback IP>:<port>')
+    return str(addr), port
+
 
 def wg_key():
     raw = os.environ.get("SN92_WG_PUBLIC_KEY")
@@ -149,9 +190,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         self.close_connection = True
+    def source_allowed(self):
+        # Without the pot proxy the connection-level check in process_request_thread has already refused disallowed
+        # sources. With it, SN92_VALIDATOR_ALLOW guards everything except POST /s1/decide: many validators call it
+        # and the workload authenticates the signed request itself.
+        allowed = getattr(self.server, 'allowed', None)
+        if allowed is None or any(ipaddress.ip_address(self.client_address[0]) in net for net in allowed):
+            return True
+        self.reply(403, {'error':'forbidden'})
+        return False
     def do_GET(self):
+        if not self.source_allowed():
+            return
         self.reply(200, {'ok':True}) if self.path == '/healthz' else self.reply(404, {'error':'not found'})
     def do_POST(self):
+        if self.path == POT_PATH and getattr(self.server, 'pot', None) is not None:
+            return self.pot_decide()
+        if not self.source_allowed():
+            return
         if self.path != '/attest':
             return self.reply(404, {'error':'not found'})
         try:
@@ -180,27 +236,175 @@ class Handler(BaseHTTPRequestHandler):
             log('attestation failed', 'error')
             self.reply(400, {'error':'attestation failed'})
 
+    def pot_decide(self):
+        """Pass a signed validator request to the loopback workload on the attested TLS key. Never logs bodies,
+        headers, addresses or nonces."""
+        pot = self.server.pot
+        if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length', [])) != 1:
+            return self.reply(400, {'error':'invalid request'})
+        size_s = self.headers['Content-Length']
+        if not re.fullmatch(r'[0-9]{1,8}', size_s):
+            return self.reply(400, {'error':'invalid request'})
+        if int(size_s) > POT_MAX_REQUEST:
+            return self.reply(413, {'error':'request too large'})
+        forward = {}
+        for name, value in self.headers.items():
+            canon = _AUTH_LOWER.get(name.lower())
+            if canon is None:
+                continue
+            if canon in forward or '\r' in value or '\n' in value:   # duplicate auth header = smuggling attempt
+                return self.reply(400, {'error':'invalid request'})
+            forward[canon] = value
+        body = self.rfile.read(int(size_s))   # under the connection's 30 s deadline, before taking a slot
+        if len(body) != int(size_s):
+            return self.reply(400, {'error':'invalid request'})
+        if not pot.slots.acquire(blocking=False):
+            return self.reply(503, {'error':'busy'})
+        try:
+            extend = getattr(getattr(self.server, 'local', None), 'extend', None)
+            if extend is not None:
+                extend(POT_DEADLINE)
+            forward['Content-Type'] = 'application/json'
+            forward['Content-Length'] = str(len(body))
+            status, out, data = self.pot_upstream_call(pot, body, forward)
+            if status is None:
+                return self.reply(*out)
+            self.send_response(status)
+            for name, value in out:
+                self.send_header(name, value)
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.wfile.write(data)
+            self.close_connection = True
+        finally:
+            pot.slots.release()
+
+    @staticmethod
+    def pot_upstream_call(pot, body, forward):
+        """Returns (status, headers, body) or (None, (error_status, error_obj), None). Total deadline pot.timeout."""
+        conn = http.client.HTTPConnection(pot.host, pot.port, timeout=pot.timeout)
+        expired = threading.Event()
+        def expire():
+            expired.set()
+            sock = conn.sock
+            if sock is not None:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        timer = threading.Timer(pot.timeout, expire)
+        timer.daemon = True
+        timer.start()
+        stage = 'connect'
+        try:
+            conn.request('POST', POT_PATH, body=body, headers=forward)
+            stage = 'response'
+            resp = conn.getresponse()
+            length = resp.getheader('Content-Length')
+            if length is not None and (not re.fullmatch(r'[0-9]{1,8}', length) or int(length) > POT_MAX_RESPONSE):
+                return None, (502, {'error':'upstream response too large'}), None
+            chunks, total = [], 0
+            while total <= POT_MAX_RESPONSE:
+                chunk = resp.read(min(65536, POT_MAX_RESPONSE + 1 - total))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total += len(chunk)
+            if expired.is_set():
+                raise TimeoutError
+            if total > POT_MAX_RESPONSE:
+                return None, (502, {'error':'upstream response too large'}), None
+            out = []
+            for name, value in resp.getheaders():
+                low = name.lower()
+                canon = 'Content-Type' if low == 'content-type' else _AUTH_LOWER.get(low)
+                if canon is None:
+                    continue
+                if any(n == canon for n, _ in out) or '\r' in value or '\n' in value:
+                    return None, (502, {'error':'upstream failed'}), None
+                out.append((canon, value))
+            if not 200 <= resp.status <= 599:
+                return None, (502, {'error':'upstream failed'}), None
+            return resp.status, out, b''.join(chunks)
+        except (socket.timeout, TimeoutError):
+            log('pot upstream timeout', 'error')
+            return None, (504, {'error':'upstream timeout'}), None
+        except (OSError, http.client.HTTPException):
+            if expired.is_set():
+                log('pot upstream timeout', 'error')
+                return None, (504, {'error':'upstream timeout'}), None
+            if stage == 'connect':
+                log('pot upstream unavailable', 'error')
+                return None, (503, {'error':'upstream unavailable'}), None
+            log('pot upstream failed', 'error')
+            return None, (502, {'error':'upstream failed'}), None
+        finally:
+            timer.cancel()
+            conn.close()
+
+
+class PotProxy:
+    def __init__(self, host, port, timeout=POT_UPSTREAM_TIMEOUT, concurrency=POT_MAX_CONCURRENCY):
+        if not ipaddress.ip_address(host).is_loopback:  # IP literal only, no name resolution
+            raise ValueError('pot upstream must be loopback')
+        self.host, self.port, self.timeout = host, port, timeout
+        self.slots = threading.BoundedSemaphore(concurrency)
+
+
 class AttestationServer(ThreadingHTTPServer):
     daemon_threads = True
+    pot = None
+    allowed = None
+
+    def __init__(self, *args, **kwargs):
+        self.local = threading.local()
+        super().__init__(*args, **kwargs)
 
     def process_request_thread(self, request, client_address):
         connection = request
         timer = None
+        deadline_lock = threading.Lock()
+        deadline = 0
+        expired = False
+
+        def expire():
+            nonlocal expired
+            with deadline_lock:
+                # A cancelled timer may already be waking up while a new deadline is armed.
+                if time.monotonic() < deadline:
+                    return
+                expired = True
+                try:
+                    connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+        def arm(seconds):
+            nonlocal timer, deadline
+            with deadline_lock:
+                now = time.monotonic()
+                if expired or (timer is not None and now >= deadline):
+                    raise TimeoutError('connection deadline')
+                deadline = now + seconds
+                if timer is not None:
+                    timer.cancel()
+                timer = threading.Timer(seconds, expire)
+                timer.daemon = True
+                timer.start()
+
         try:
             connection = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
             connection.settimeout(10)
             connection.do_handshake()
             connection.settimeout(30)
             # A socket timeout alone resets on each read; close at the absolute deadline.
-            def expire():
-                try:
-                    connection.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-            timer = threading.Timer(30, expire)
-            timer.daemon = True
-            timer.start()
-            if self.allowed is not None and not any(ipaddress.ip_address(client_address[0]) in net for net in self.allowed):
+            arm(REQUEST_DEADLINE)
+            # Only POST /s1/decide (pot proxy enabled) raises this to POT_DEADLINE once its body has been read.
+            self.local.extend = arm
+            # Without the pot proxy a source outside SN92_VALIDATOR_ALLOW is refused here, as before; with it the
+            # allowlist is applied per route in Handler.
+            if self.pot is None and self.allowed is not None and not any(ipaddress.ip_address(client_address[0]) in net for net in self.allowed):
                 body = b'{"error":"forbidden"}'
                 connection.sendall(b'HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: ' + str(len(body)).encode() + b'\r\nConnection: close\r\n\r\n' + body)
             else:
@@ -210,8 +414,11 @@ class AttestationServer(ThreadingHTTPServer):
         except Exception:
             self.handle_error(connection, client_address)
         finally:
-            if timer is not None:
-                timer.cancel()
+            self.local.extend = None
+            with deadline_lock:
+                deadline = float('inf')
+                if timer is not None:
+                    timer.cancel()
             self.shutdown_request(connection)
 
     def handle_error(self, request, client_address):
@@ -249,6 +456,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     hotkey = miner_hotkey()
     allowed = validator_allow()
+    pot = pot_upstream()
+    pot = PotProxy(*pot) if pot else None
     context, tls_hash = tls_context(os.environ.get('SN92_TLS_TMPDIR', '/run/sn92/tls'))
     agent = Agent(tls_hash, workload_file(os.environ.get('SN92_WORKLOAD_CONFIG', '/etc/sn92/workload.json')), wg_key(), hotkey)
     host = os.environ.get('SN92_LISTEN_HOST', '0.0.0.0')
@@ -263,11 +472,11 @@ def main():
             server = AttestationServer((address, port), Handler)
             servers.append(server)
             server.agent = agent
-            server.context, server.allowed = context, allowed
+            server.context, server.allowed, server.pot = context, allowed, pot
         for server in servers[1:]:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             running.append(server)
-        log('service started')
+        log('service started' + (' with pot proxy' if pot else ''))
         servers[0].serve_forever()
     finally:
         for server in running:
