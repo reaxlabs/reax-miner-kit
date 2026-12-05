@@ -123,9 +123,9 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
 |---|---|---|
 | Who | anyone, permissionless | operators under contract (operator agreement) |
 | Where | anywhere; a global TEE node needs **no** EU site | EU sites only; data stays in the EU |
-| TEE | optional on 3 Dec; next coverage check 7 Dec; 1.5× after scored traffic reaches attested pot nodes and the start is confirmed in #92 | required |
+| TEE | optional on 3 Dec; next coverage check 7 Dec; 1.5× after scored traffic reaches attested pot nodes and the start is confirmed in #92 | required, except for operators individually approved by Florian during the transition (rule 8) |
 | Answer check | answers must match the pinned reference exactly | our answer test (answer quality instead of bit-identical answers), so as many parallel requests as the hardware answers correctly |
-| Pay | share of the model's pot (see How you are paid) | per verified, attested GPU-hour at the rate set by the operator agreement |
+| Pay | share of the model's pot (see How you are paid) | per verified GPU-hour at the rate set by the operator agreement |
 | Bonuses | pioneer bonus, TEE 1.5x | contracted hourly rate only |
 
 A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and we route you to the operator agreement.
@@ -194,10 +194,10 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 - **How does TEE affect Global and EU rewards?** In Global pots, verified GPU-hours with a valid TEE verdict count 1.5×
   toward an operator’s pot share once validators send scored pot traffic to the attested node and confirm the start in #92.
   The operator cap still applies. Global TEE coverage requires at least two independent operators per listed model, each
-  with a valid verdict and at least one full unit in that model’s open Global pot. EU operators are paid per verified,
-  attested GPU-hour; the operator agreement sets the rate, same-class Global reference where applicable, and any floor and
-  ceiling. EU operators need an approved EU deployment and valid TEE verdict; the answer test sets the concurrency their
-  configuration can serve. See the [latest Global TEE result](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
+  with a valid verdict and at least one full unit in that model’s open Global pot. EU operators are paid per verified
+  GPU-hour; the operator agreement sets the rate, same-class Global reference where applicable, and any floor and ceiling.
+  EU operators need an approved EU deployment. TEE deployments need a valid verdict. Rule 8 describes the
+  case-by-case exception. The answer test sets the concurrency their configuration can serve. See the [latest Global TEE result](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **What is the Global TEE status on 3 December?** TEE stays optional because none of the listed models meets the
   threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open
   Global pot. The next coverage check is 7 December. The separate 1.5× multiplier starts only after validators send scored
@@ -226,22 +226,25 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 7. **Transition for today's pools.** From the start, s1-fast, s1-lite, s1-cpu and the global s1-pro pool are paid only what
    the new pots do not yet pay out (never more than today), for 7 days. Then they end. Switching a miner to a pot model is one
    command (`reaxctl switch --model <id>`).
-8. **EU operators** (under contract, data stays in the EU) are a separate layer. They must run in a TEE: confidential
-   computing with attestation that our validators check. They are admitted by our answer test instead of bit-identical
-   answers, so they can run as many parallel requests as their hardware answers correctly. They are paid per verified,
-   attested GPU-hour. The operator agreement sets the rate, the same-class Global reference where applicable, and any
-   floor and ceiling. A GPU, host or IP cannot be in both layers.
+8. **EU operators** (under contract, data stays in the EU) are a separate layer. Operators must run in a TEE:
+   confidential computing with attestation that our validators check. During the transition, Florian may individually
+   approve vetted, reputable, large-scale EU operators he knows well to run without TEE if they meet the applicable data
+   protection and security standards. They are admitted by our answer test instead of bit-identical answers, so they
+   can run as many parallel requests as their hardware answers correctly. They are paid per verified GPU-hour, with attestation required for TEE deployments.
+   The operator agreement sets the rate, the same-class Global reference where applicable, and any floor and ceiling. A
+   GPU, host or IP cannot be in both layers.
 9. **Start.** The validator release with the pots starts at a time announced in #92 at least 24 hours ahead. See the
    [paid start update](#paid-start-update). A model opens once the paid release is active, its reference check passes
    and the corresponding miner release is available.
-10. **TEE for all inference mining.** Global TEE stays optional on 3 December because none of the listed models meets
+10. **Transition toward TEE for all inference mining.** Global TEE stays optional on 3 December because none of the listed models meets
     the threshold of two independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The next coverage check is 7 December; see the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
     GPU-hours with a valid TEE attestation count 1.5x toward your pot share only after validators send scored pot traffic
     to the attested node itself and we confirm the start in #92. Global TEE nodes have no EU location requirement; only
     the EU layer (rule 8) requires EU sites. A TEE operator counts for a pot when it has a valid verdict and at least one
     full GPU unit in that pot. There is no fixed onboarding limit; nodes are registered in the order they arrive.
     TEE-capable GPUs: RTX PRO 6000 Server Edition, H100, H200 or B200 with confidential computing on. Setup notes for
-    TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md). The EU layer already requires a TEE (rule 8).
+    TEE nodes: [TEE-OPERATOR.md](TEE-OPERATOR.md).
+    See rule 8 for individually approved EU exceptions during the transition.
 
 
 
