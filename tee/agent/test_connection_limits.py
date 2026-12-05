@@ -18,6 +18,8 @@ import pytest
 from agent import server
 from agent.test_pot_proxy import AUTH, Upstream
 
+ENABLED_HEALTH = (200, {'ok': True, 'scoring_transport': 's1-decide-v1'})
+
 
 def eventually(predicate, timeout=3):
     end = time.monotonic() + timeout
@@ -102,7 +104,7 @@ def test_public_flood_preserves_validator_slots(services, monkeypatch, caplog, t
                 assert_closed(rejected)
         assert limits.rejected == {'total': 0, 'reserved': 20, 'source': 0}
         assert len(spawned) == 4  # excess sockets never reach a handler thread
-        assert health(httpd) == (200, {'ok': True})
+        assert health(httpd) == ENABLED_HEALTH
         assert len(spawned) == 5
     eventually(lambda: limits.active == 0)
     assert not limits._sources
@@ -346,7 +348,7 @@ def test_public_decide_flood_cannot_take_validator_reserve(services):
             with connect(httpd, source='127.0.0.20') as rejected:
                 assert_closed(rejected)
             assert limits.rejected['reserved'] == 1
-            assert health(httpd) == (200, {'ok': True})  # allowlisted validator still gets in
+            assert health(httpd) == ENABLED_HEALTH  # allowlisted validator still gets in
         assert limits.rejected == {'total': 0, 'reserved': 1, 'source': 0}
     finally:
         up.close()
@@ -354,7 +356,7 @@ def test_public_decide_flood_cannot_take_validator_reserve(services):
 
 def test_untrusted_source_still_refused_on_attestation_routes(services):
     httpd = services(server.ConnectionLimits(max_conn=4, reserved_conn=1, per_ip=2))
-    assert health(httpd, source='127.0.0.2') == (200, {'ok': True})
+    assert health(httpd, source='127.0.0.2') == ENABLED_HEALTH
     assert health(httpd, source='127.0.0.9') == (403, {'error': 'forbidden'})
 
 

@@ -334,8 +334,11 @@ def test_attest_unchanged_and_allowlist_only_on_attest_and_healthz(service, upst
     assert call(httpd, path='/attest', body=ok, headers={})[0] == 429   # per-source limit still applies
     httpd.allowed = (server.ipaddress.ip_network('127.0.0.2/32'),)
     assert call(httpd, path='/attest', body=b'not json', headers={}, source='127.0.0.3')[0:1] == (403,)
-    assert call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.3')[0] == 403
-    assert call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.2')[0] == 200
+    status, _, body = call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.3')
+    assert (status, json.loads(body)) == (403, {'error': 'forbidden'})
+    status, _, body = call(httpd, method='GET', path='/healthz', headers={}, source='127.0.0.2')
+    assert (status, json.loads(body)) == (200, {'ok': True, 'scoring_transport': 's1-decide-v1'})
+    assert not upstream.seen
     assert call(httpd, source='127.0.0.3')[0] == 200   # /v1/s1/decide is not IP-filtered
     assert call(httpd, method='GET', path='/v1/s1/decide', headers={}, source='127.0.0.2')[0] == 404
     assert call(httpd, path='/other', source='127.0.0.2')[0] == 404
@@ -377,7 +380,8 @@ def test_disabled_by_default_is_attestation_only(upstream):
         ok = json.dumps({'hotkey': HOTKEY, 'nonce': 'ab' * 32}).encode()
         status, _, body = call(httpd, path='/attest', body=ok, headers={})
         assert (status, json.loads(body)) == (200, {'ok': True})
-        assert call(httpd, method='GET', path='/healthz', headers={})[0] == 200
+        status, _, body = call(httpd, method='GET', path='/healthz', headers={})
+        assert (status, body) == (200, b'{"ok":true}')
         # the 0.2.4 allowlist behaviour is unchanged: refused at connection level, every path
         httpd.allowed = (server.ipaddress.ip_network('127.0.0.2/32'),)
         for path in ('/attest', '/v1/s1/decide', '/other'):

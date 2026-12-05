@@ -86,6 +86,10 @@ SN92_POT_UPSTREAM=http://127.0.0.1:8091
 The kit does not contain the miner image, so confirm on your node that the workload answers `/v1/s1/decide` on that
 loopback address before enabling the proxy.
 
+`GET /healthz` returns `{"ok":true}` by default. With the proxy configured, the same allowlisted endpoint also reports
+`"scoring_transport":"s1-decide-v1"`. The marker describes the configured route. The signed request still tests the
+workload itself.
+
 - Forwarded request headers: only `X-Bittensor-{Version,Hotkey,Receiver,Nonce,Crypto,Signature}`, plus
   `Content-Type: application/json` and `Content-Length`. A duplicated auth header is refused (400). Everything else
   (Host, Cookie, Authorization, X-Forwarded-*, hop-by-hop) is dropped.

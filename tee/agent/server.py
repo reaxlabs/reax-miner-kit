@@ -211,7 +211,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.source_allowed():
             return
-        self.reply(200, {'ok':True}) if self.path == '/healthz' else self.reply(404, {'error':'not found'})
+        if self.path != '/healthz':
+            return self.reply(404, {'error':'not found'})
+        health = {'ok': True}
+        if getattr(self.server, 'pot', None) is not None:
+            health['scoring_transport'] = 's1-decide-v1'
+        self.reply(200, health)
     def do_POST(self):
         if self.path == POT_PATH and getattr(self.server, 'pot', None) is not None:
             return self.pot_decide()
