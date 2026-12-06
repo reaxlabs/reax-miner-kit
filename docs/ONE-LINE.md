@@ -98,7 +98,7 @@ The path is:
 
 1. Sign the REAX EU operator contract (sub-processing agreement and miner agreement). This is a human step; the guide is on https://reax.dev/mine/.
 2. Set up with `--eu`. `up` runs `reaxctl answer-test` where it would run the self-check. You can run it any time: `reaxctl answer-test`.
-3. Run the node in a TEE (confidential computing on, attestation checked by our validators); EU operators need it today. Tell REAX your hotkey address and GPU count so they are added to the EU operator registry.
+3. The goal is to make TEE mandatory across inference mining. During the transition, Florian may individually approve a non-TEE exception for a vetted, reputable, large-scale EU operator he knows well who meets the applicable data protection and security requirements. TEE deployments require valid attestation. Tell REAX your hotkey address and GPU count for the EU operator registry. Customer traffic requires gateway approval.
 4. Offer as much parallelism as your hardware serves with answer quality that still passes the test.
 
 `reaxctl answer-test` looks for `reax-answertest` on your `PATH` or in the miner image. If the executable is missing, the command exits 12 and `up --eu` continues with a warning. Ask for the approved test package and complete the answer test before offering capacity for EU service. `--eu` is remembered, so `switch` uses the answer test too.

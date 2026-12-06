@@ -10,13 +10,15 @@ policies (`require_eu_location: true`). There is no fixed onboarding limit; node
 
 ## What we check
 
-A TEE node is a confidential VM with a confidential-computing GPU. Our verifier asks the VM for fresh evidence and checks:
+A TEE node is a confidential VM with a confidential-computing GPU. The verifier checks fresh evidence against the approved profile:
 
 - the CPU report (AMD SEV-SNP or Intel TDX) against the vendor root certificates and minimum firmware versions;
 - the GPU evidence (NVIDIA, confidential computing on) for every GPU in the VM;
-- that the report is bound to our nonce, your miner hotkey, the agent's TLS key and the node's WireGuard key, so it
-  cannot be replayed or moved to another hotkey;
+- the report's binding to the verifier challenge, your miner hotkey, the agent's TLS key and the guest's WireGuard key;
 - the launch measurement against our approved list (T1 = approved stock image, T2 = approved measured image).
+
+The attestation agent's TLS key identifies its listener. The strict customer-serving route uses the guest's separate
+WireGuard key. Decision Models' gateway receives the request before forwarding it into the guest.
 
 A verdict is valid for 6 hours and is refreshed about every hour. If a check fails, the node simply does not count as
 TEE until the next good verdict.
@@ -35,7 +37,9 @@ report must carry our measurement and our binding. The same hardware works with 
 
 ## T1: about 15 minutes on a Verda confidential VM
 
-T1 attests a known stock image. It is the fastest way in.
+T1 attests an approved stock image. On the tested Verda profile, the hardware protects private guest CPU and GPU
+state from the hosting infrastructure within its threat model. The operator administers the guest and can access
+prompts and outputs there.
 
 1. Rent a Verda `1RTXPRO6000.30V.CC` (FIN-03) with image `24.04.cuda13.4.cc`. Use at least 100 GB disk if the model
    weights live on the box.
@@ -61,8 +65,10 @@ Podman tips from our live runs: tmpfs mounts need `U` (not `uid=`), and `--read-
 
 ## T2: confirm the image before renting
 
-T2 uses an approved measured image with a dm-verity root. The verifier checks its exact launch measurement.
-For a self-service setup, use the [T1 instructions above](#t1-about-15-minutes-on-a-verda-confidential-vm).
+T2 is in testing. It uses a measured image with a dm-verity root and is designed to remove operator administration.
+We verified hardware evidence on a measured Verda test image. Operator confidentiality for customer inference still
+requires verification on the exact serving path. The [T1 instructions above](#t1-about-15-minutes-on-a-verda-confidential-vm)
+are for stock-image self-service.
 If you need T2, ask in #92 for the current approved image, its artifact hashes and the instructions for
 your lane before renting or replacing your boot image.
 
