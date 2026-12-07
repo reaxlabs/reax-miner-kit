@@ -98,7 +98,9 @@ if [[ -n $wg_template ]]; then
     [[ $compact =~ ^(Address|PublicKey|AllowedIPs|Endpoint|PersistentKeepalive)=[^=].*$ || $compact =~ ^PublicKey=[A-Za-z0-9+/]{43}=$ ]] ||
       die 'WireGuard template may only contain Address, [Peer], PublicKey, AllowedIPs, Endpoint and PersistentKeepalive'
     if [[ $compact == Address=* ]]; then
-      [[ ${compact#Address=} == "$wg_ipv4" || ${compact#Address=} == "$wg_ipv4"/* ]] && wg_address_ok=1
+      [[ ${compact#Address=} == "$wg_ipv4" || ${compact#Address=} == "$wg_ipv4"/32 ]] ||
+        die 'WireGuard template Address must match --wg-ipv4'
+      wg_address_ok=1
     fi
   done <<< "$wg_config"
   ((wg_address_ok)) || die 'WireGuard template Address must match --wg-ipv4'
@@ -142,9 +144,11 @@ shell_assignment() {
 }
 
 if [[ $dry == 0 ]]; then
-  for unit in sn92-attest.service sn92-serving.service wg-quick@wg0.service; do
+  exec 9>/run/sn92-onboard.lock
+  flock -n 9 || die 'Another onboard.sh run is in progress'
+  for unit in sn92-attest.service sn92-serving.service wg-quick@wg0.service sn92-wg-key.service; do
     if systemctl is-active --quiet "$unit"; then
-      die "$unit is running. Stop it first (sudo systemctl stop sn92-serving sn92-attest wg-quick@wg0), then re-run."
+      die "$unit is running. Stop it first (sudo systemctl stop sn92-serving sn92-attest wg-quick@wg0 sn92-wg-key), then re-run."
     fi
   done
   systemctl reset-failed sn92-gpu-check.service 2>/dev/null || true
@@ -182,7 +186,9 @@ PY
 write_file "$config_dir/workload.json" 0600 "$workload"$'\n'
 printf -v agent_env 'SN92_MINER_HOTKEY=%s\n' "$hotkey"
 write_file "$config_dir/agent.env" 0600 "$agent_env"
-write_file "$agent_unit" 0644 "$(< "$tee_source/agent/sn92-attest.service")"$'\n'
+unit_text=$(cat -- "$tee_source/agent/sn92-attest.service") || die 'Cannot read agent/sn92-attest.service'
+[[ $unit_text == *'ExecStart='* ]] || die 'agent/sn92-attest.service looks incomplete'
+write_file "$agent_unit" 0644 "$unit_text"$'\n'
 
 # This runs the installed sn92-gpu-check and lets the boot chain reuse its readiness result.
 run systemctl start sn92-gpu-check.service
@@ -200,7 +206,8 @@ if [[ $no_start == 0 ]]; then
     ((healthy)) || die 'Agent self-test failed: https://127.0.0.1:8443/healthz did not answer {"ok":true} within 60 s (journalctl -u sn92-attest)'
   fi
 else
-  printf '\nNot started (--no-start). Next: sudo %q, then curl -k https://127.0.0.1:8443/healthz\n' "$src_dir/guest/sn92-enable"
+  printf '\nNot started (--no-start). Next: sudo %q, then curl -k https://127.0.0.1:8443/healthz,\nthen re-run this command without --no-start to get the registration details.\n' "$src_dir/guest/sn92-enable"
+  exit 0
 fi
 
 wg_public='(available after WireGuard starts)'

@@ -161,3 +161,17 @@ def test_egress_lock_is_never_enabled_by_the_wrapper():
     text = (pathlib.Path(__file__).resolve().parents[1] / 'tee/guest/onboard.sh').read_text()
     assert 'export SN92_ENABLE_EGRESS_LOCK=0' in text
     assert 'umask 077' not in text.split('\n# No global umask', 1)[0]
+
+
+def test_no_start_prints_no_registration(guest):
+    result = onboard(guest, extra=('--no-start',))
+    assert result.returncode == 0, result.stderr
+    assert 'Registration' not in result.stdout
+
+
+def test_any_mismatching_address_line_is_refused(guest):
+    _, _, template = guest
+    template.write_text('Address = 192.0.2.2/32\nAddress = 10.0.0.9/32\n[Peer]\nPublicKey = fixture-public-key\n')
+    result = onboard(guest)
+    assert result.returncode != 0
+    assert 'Address must match --wg-ipv4' in result.stderr
