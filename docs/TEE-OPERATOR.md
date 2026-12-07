@@ -32,6 +32,8 @@ TEE until the next good verdict.
 | AMD SEV-SNP | H100 / H200 / B200, CC on | verifier code ready; policy and image after a first test node |
 | Intel TDX (Xeon 5th gen / Xeon 6) | H100 / H200 / B200, CC on | verifier code ready; policy and TDX guest image after a first test node |
 
+Operators are responsible for any licence their confidential-computing setup requires, including NVIDIA's.
+
 Whole-machine TEE platforms that attest their own image to their own validators (e.g. TargonOS) cannot be reused: the
 report must carry our measurement and our binding. The same hardware works with the VM described here.
 
