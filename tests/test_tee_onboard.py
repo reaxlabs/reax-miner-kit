@@ -76,13 +76,15 @@ def test_invalid_arguments_stop_before_setup(guest, kwargs, error):
     '  pRiVaTeKeY = fixture-private-key',
     '# PrivateKey = fixture-private-key',
     '\t[Interface]',
+    'PostUp = cat /run/sn92/wg-private',
+    'Table = off',
 ])
 def test_forbidden_template_stops_before_setup(guest, bad_line):
     _, _, template = guest
     template.write_text(template.read_text() + bad_line + '\n')
     result = onboard(guest)
     assert result.returncode != 0
-    assert 'WireGuard template must contain neither [Interface] nor PrivateKey' in result.stderr
+    assert 'WireGuard template may only contain' in result.stderr
     assert 'fixture-private-key' not in result.stdout + result.stderr
     assert result.stdout == ''
 
@@ -129,7 +131,8 @@ def test_no_start_still_checks_gpu(guest):
     assert result.returncode == 0, result.stderr
     assert '+ systemctl start sn92-gpu-check.service' in result.stdout
     assert 'systemctl enable' not in result.stdout
-    assert '/guest/sn92-enable' not in result.stdout
+    assert '+ env SN92_DRY_RUN=1' not in result.stdout.split('Not started (--no-start)')[0].split('sn92-gpu-check.service')[-1]
+    assert 'Not started (--no-start)' in result.stdout
 
 
 def test_test_root_cannot_be_used_for_real_install(guest):
@@ -137,3 +140,24 @@ def test_test_root_cannot_be_used_for_real_install(guest):
     assert result.returncode != 0
     assert 'SN92_ROOT requires' in result.stderr
     assert result.stdout == ''
+
+
+def test_template_address_must_match_tunnel_ip(guest):
+    _, _, template = guest
+    template.write_text('Address = 192.0.2.99/32\n[Peer]\nPublicKey = fixture-public-key\n')
+    result = onboard(guest)
+    assert result.returncode != 0
+    assert 'Address must match --wg-ipv4' in result.stderr
+
+
+def test_dry_run_waits_for_agent_health_before_registration(guest):
+    result = onboard(guest)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.index('/healthz') < result.stdout.index('Registration')
+
+
+def test_egress_lock_is_never_enabled_by_the_wrapper():
+    import pathlib
+    text = (pathlib.Path(__file__).resolve().parents[1] / 'tee/guest/onboard.sh').read_text()
+    assert 'export SN92_ENABLE_EGRESS_LOCK=0' in text
+    assert 'umask 077' not in text.split('\n# No global umask', 1)[0]

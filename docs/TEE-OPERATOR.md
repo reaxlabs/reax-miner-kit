@@ -43,9 +43,10 @@ T1 attests an approved stock image. On the tested Verda profile, the hardware pr
 state from the hosting infrastructure within its threat model. The operator administers the guest and can access
 prompts and outputs there.
 
-**One command.** Run this from the repository root on the VM. Follow the [guest runbook](../tee/guest/RUNBOOK.md)
-to provision the approved images in root's Podman store and review the local GPU verifier policy. Preview the setup,
-then run it for real. Use `--pot global` for the global pots and `--pot eu` for the EU layer; both need the WireGuard
+**One command (on a provisioned VM).** First pull the approved serving and CUDA test images into root's Podman store
+and review the local GPU verifier policy, as the [guest runbook](../tee/guest/RUNBOOK.md) describes. Then run this from
+the repository root on the VM: preview the setup, then run it for real. It does not turn on the egress lock; that stays
+a separate step in the runbook. Use `--pot global` for the global pots and `--pot eu` for the EU layer; both need the WireGuard
 address and template we give you. Use `--no-start` to install and run the GPU check before enabling the boot services.
 
 ```sh
