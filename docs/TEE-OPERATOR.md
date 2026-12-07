@@ -43,6 +43,23 @@ T1 attests an approved stock image. On the tested Verda profile, the hardware pr
 state from the hosting infrastructure within its threat model. The operator administers the guest and can access
 prompts and outputs there.
 
+**One command.** Run this from the repository root on the VM. Follow the [guest runbook](../tee/guest/RUNBOOK.md)
+to provision the approved images in root's Podman store and review the local GPU verifier policy. Preview the setup,
+then run it for real. Use `--pot global` for the global pots and `--pot eu` for the EU layer; both need the WireGuard
+address and template we give you. Use `--no-start` to install and run the GPU check before enabling the boot services.
+
+```sh
+export SN92_NVIDIA_KEY_FINGERPRINT='<NVIDIA repo key fingerprint, verified independently>'
+sudo --preserve-env=SN92_NVIDIA_KEY_FINGERPRINT SN92_DRY_RUN=1 tee/guest/onboard.sh --pot eu --hotkey '<ss58>' \
+  --serving-image '<ref@sha256:...>' --cuda-test-image '<ref@sha256:...>' --wg-ipv4 '<addr>' --wg-template '<file>'
+sudo --preserve-env=SN92_NVIDIA_KEY_FINGERPRINT tee/guest/onboard.sh --pot eu --hotkey '<ss58>' \
+  --serving-image '<ref@sha256:...>' --cuda-test-image '<ref@sha256:...>' --wg-ipv4 '<addr>' --wg-template '<file>'
+```
+
+**EU layer.** Before handling any customer traffic, EU operators need a signed operator agreement and enrolment by Decision Models.
+
+The manual steps below give the setup details.
+
 1. Rent a Verda `1RTXPRO6000.30V.CC` (FIN-03) with image `24.04.cuda13.4.cc`. Use at least 100 GB disk if the model
    weights live on the box.
 2. Copy this repository to the VM and install the node stack (Podman, NVIDIA CDI spec, `nvattest`); read
