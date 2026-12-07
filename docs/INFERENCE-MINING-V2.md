@@ -1,6 +1,6 @@
 # Inference mining v2
 
-**Rules version 1.2, announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The 50 % payout cap starts when paid mining v2 opens. The separate paid-opening announcement will be posted in #92 at least 24 hours beforehand.
+**Rules version 1.3, 7 December 2026** (rule 10 now says operators are responsible for any licence their confidential-computing setup requires). **Version 1.2 was announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The 50 % payout cap starts when paid mining v2 opens. The separate paid-opening announcement will be posted in #92 at least 24 hours beforehand.
 
 ## Paid start update
 
@@ -111,7 +111,8 @@ verified TEE node, so its 2 units count as 3. Shares: F 3/7 = 42.9 %, G and H 2/
   independent operators, each with a valid TEE verdict and at least one full GPU unit in that model’s open Global pot. The
   next coverage check is 7 December. See the [30 November #92 outcome](https://discord.com/channels/799672011265015819/1551633427038736454/1576997339707736259).
 - **Hardware.** RTX PRO 6000 Blackwell Server Edition, H100, H200 or B200 with confidential computing on. Proven end to end:
-  AMD SEV-SNP (EPYC Turin) with RTX PRO 6000 on a Verda confidential VM. Operators are responsible for any licence their confidential-computing setup requires, including NVIDIA's.
+  AMD SEV-SNP (EPYC Turin) with RTX PRO 6000 on a Verda confidential VM.
+- **Licences.** Operators are responsible for any licence their confidential-computing setup requires, including NVIDIA's.
 - **How to join (about 15 minutes for the T1 level).** Rent a confidential VM, install the node stack and the attestation
   agent from the kit's `tee/` folder with your hotkey, then say in #92 that your node is ready; we tell you how to register
   it privately. There is no onboarding limit; nodes are registered in the order they arrive. Step by step:
