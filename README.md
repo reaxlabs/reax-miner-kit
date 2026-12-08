@@ -21,8 +21,8 @@ For the planned per-model pots, see [Inference mining v2](docs/INFERENCE-MINING-
 On a Linux machine with an NVIDIA GPU (or no GPU for the small CPU model), one line installs the software, downloads the model and starts the miner. Pick a model from https://reax.dev/mine/ (the example uses `s1-fast`; add `--list` instead of `--model` to see every model and what it needs):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.4/install.sh \
-  | bash -s -- --model s1-fast --commit <commit announced at https://reax.dev/mine/>
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.5/install.sh \
+  | bash -s -- --model s1-fast --tag v0.2.5 --commit c2bb7b006ec4764e47e3333ed68f02c631982c95
 ```
 
 It checks the machine, clones the kit at the pinned tag, verifies the commit and the release pins, then runs `reaxctl up --model s1-fast` (weights and runtime image by digest, self-check, miner, service). It stops at the first failure with one next step and can be run again. It never touches a coldkey, never pays and never registers a hotkey: you register the hotkey in your own wallet when it asks. Moving to another model later is one command with automatic rollback:

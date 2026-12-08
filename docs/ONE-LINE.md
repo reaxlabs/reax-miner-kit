@@ -12,8 +12,8 @@ For mainnet mining, register the hotkey yourself in your own wallet. The kit han
 Pick a model first. The line below uses `s1-fast`. To see every model with what it needs and whether this machine fits, run the same line with `--list` instead of `--model`: it only clones the kit and prints the list. Then run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.4/install.sh \
-  | bash -s -- --model s1-fast --commit <commit announced at https://reax.dev/mine/>
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.5/install.sh \
+  | bash -s -- --model s1-fast --tag v0.2.5 --commit c2bb7b006ec4764e47e3333ed68f02c631982c95
 ```
 
 What the installer does, in order:
@@ -59,7 +59,7 @@ The installer runs no `sudo` by itself. With `--install-deps` it runs exactly `s
 | `--eu` | EU contract operator: answer test instead of the bit-identity self-check. |
 | `--gpu N` | Use GPU number N of a multi-GPU machine (numbers start at 0). |
 | `--commit SHA` | The commit announced for this tag at https://reax.dev/mine/. The install stops if it differs. |
-| `--tag TAG` | Kit tag (default: the tag the script was published under). |
+| `--tag TAG` | Kit tag to install. Pass it with `--commit` to select the same release as the download URL. |
 | `--dir DIR`, `--home DIR` | Where the kit is cloned (`~/reax-miner-kit`) and where reaxctl keeps its state (`~/.reax-miner`). |
 | `--mode MODE` | `mainnet` (default) or `testnet`. |
 | `--dry-run`, `--no-up` | Check only; or clone and verify only. |
@@ -90,8 +90,8 @@ Two things to know. A new model means a new pot: your score there starts from ze
 An EU contract operator proves its answers with the **answer test**, not with bit identity. Use `--eu`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.4/install.sh \
-  | bash -s -- --model s1-pro --eu --commit <commit>
+curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.5/install.sh \
+  | bash -s -- --model s1-pro --eu --tag v0.2.5 --commit c2bb7b006ec4764e47e3333ed68f02c631982c95
 ```
 
 The path is:
