@@ -160,6 +160,30 @@ class FitTest(unittest.TestCase):
         self.assertIn('48', verdict['reasons'][0])
         self.assertIn('RTX 4090', verdict['reasons'][0])
 
+    def test_global_ram_floor_accepts_nominal_32gb_hosts(self):
+        self.assertEqual(self.release['requirements']['ram_gb'], 32)
+        for model_id in ('s1-fast', 'kev-4b'):
+            for ram_gb, accepted in ((30.2, True), (28.8, True), (28.0, False)):
+                with self.subTest(model=model_id, ram_gb=ram_gb):
+                    verdict = self.fit(model_id, host={'ram_gb': ram_gb})
+                    self.assertEqual(verdict['fits'], accepted)
+                    if not accepted:
+                        self.assertEqual(verdict['reasons'], ['Needs at least 32 GB RAM.'])
+
+    def test_pool_and_model_ram_overrides_keep_nominal_tolerance(self):
+        self.release['models'][0]['min_ram_gb'] = 8
+        for model_id in ('s1-lite', 'kev-4b'):
+            for ram_gb, accepted in ((7.4, True), (7.2, True), (7.0, False)):
+                with self.subTest(model=model_id, ram_gb=ram_gb):
+                    self.assertEqual(self.fit(model_id, host={'ram_gb': ram_gb})['fits'], accepted)
+
+    def test_cpu_floor_is_exact_with_or_without_override(self):
+        self.release['models'][0]['min_cpu_cores'] = 6
+        for model_id, nominal in (('s1-fast', self.release['requirements']['cpu_cores']), ('s1-lite', 4), ('kev-4b', 6)):
+            for cpu_cores in (nominal - 1, nominal):
+                with self.subTest(model=model_id, cpu_cores=cpu_cores):
+                    self.assertEqual(self.fit(model_id, host={'cpu_cores': cpu_cores})['fits'], cpu_cores == nominal)
+
     def test_big_card_fits_everything_with_one_gpu(self):
         self.assertTrue(self.fit('s1-pro', gpus=GPU_PRO_6000)['fits'])
         self.assertTrue(self.fit('kev-4b', gpus=GPU_PRO_6000)['fits'])

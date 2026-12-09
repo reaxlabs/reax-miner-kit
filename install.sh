@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # REAX miner kit: one-line installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.5/install.sh \
-#     | bash -s -- --model <id> --tag v0.2.5 [--eu] [--commit <40-hex commit from https://reax.dev/mine/>]
+#   curl -fsSL https://raw.githubusercontent.com/reaxlabs/reax-miner-kit/v0.2.6/install.sh \
+#     | bash -s -- --model <id> --tag v0.2.6 [--eu] [--commit <40-hex commit from https://reax.dev/mine/>]
 #
 # What it does: checks this machine, clones the kit at a pinned tag, checks the commit, validates the release
 # descriptor and runs `reaxctl up --model <id>` (weights, runtime image by digest, runtime, self-check, miner, service).
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 # Default for direct invocation. Published commands pass the tag explicitly.
-DEFAULT_TAG="v0.2.5"
+DEFAULT_TAG="v0.2.6"
 KIT_URL="https://github.com/reaxlabs/reax-miner-kit.git"
 APT_PACKAGES=(git python3 python3-venv ca-certificates)
 DOCKER_DOC="https://docs.docker.com/engine/install/"
@@ -84,7 +84,9 @@ parse_args() {
   [ -z "$COMMIT" ] || [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die 2 "--commit must be the full 40-character lower-case commit hash"
   [ -z "$GPU" ] || [[ "$GPU" =~ ^[0-9]{1,2}$ ]] || die 2 "--gpu must be a GPU number such as 0"
   case "$MODE" in mainnet|testnet) ;; *) die 2 "--mode must be mainnet or testnet" ;; esac
-  [ -n "$KIT_DIR" ] && [ "$KIT_DIR" != "/reax-miner-kit" ] || die 2 "cannot work out where to put the kit; pass --dir"
+  if [[ -z "$KIT_DIR" || "$KIT_DIR" == "/reax-miner-kit" ]]; then
+    die 2 "cannot work out where to put the kit; pass --dir"
+  fi
   if [ "$REPO" != "$KIT_URL" ]; then warn "using a different kit repository: $REPO (the pinned tag and --commit still apply)"; fi
 }
 

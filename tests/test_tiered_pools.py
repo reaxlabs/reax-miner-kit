@@ -162,6 +162,32 @@ class JetsonProbeTests(unittest.TestCase):
 
 
 class DoctorTieredTests(unittest.TestCase):
+    def test_global_ram_floor_accepts_nominal_32gb_hosts(self):
+        self.assertEqual(BUNDLED['requirements']['ram_gb'], 32)
+        for ram_gb, accepted in ((30.2, True), (28.8, True), (28.0, False)):
+            with self.subTest(ram_gb=ram_gb):
+                result = doctor(host(ram_gb=ram_gb), smi='RTX 3090, 24576, 580.95')
+                blockers = {b['id']: b for b in result.data['blockers']}
+                self.assertEqual('ram_gb' not in blockers, accepted)
+                self.assertEqual(result.data['recommended_pool'] == 's1-fast', accepted)
+                if not accepted:
+                    self.assertEqual(blockers['ram_gb']['message'], 'Mining requires at least 32 RAM GB.')
+
+    def test_pool_ram_override_keeps_nominal_tolerance(self):
+        for ram_gb, accepted in ((7.4, True), (7.2, True), (7.0, False)):
+            with self.subTest(ram_gb=ram_gb):
+                result = doctor(host(ram_gb=ram_gb), smi='RTX 3060, 12288, 580.95', pool='s1-lite')
+                self.assertEqual('ram_gb' not in {b['id'] for b in result.data['blockers']}, accepted)
+                self.assertEqual(pools(result)['s1-lite']['ok'], accepted)
+
+    def test_cpu_floor_is_exact_with_or_without_override(self):
+        for pool in ('s1-fast', 's1-lite'):
+            nominal = next(p for p in BUNDLED['pools'] if p['id'] == pool).get('min_cpu_cores', BUNDLED['requirements']['cpu_cores'])
+            for cpu_cores in (nominal - 1, nominal):
+                with self.subTest(pool=pool, cpu_cores=cpu_cores):
+                    result = doctor(host(cpu_cores=cpu_cores), smi='RTX 3090, 24576, 580.95', pool=pool)
+                    self.assertEqual('cpu_cores' not in {b['id'] for b in result.data['blockers']}, cpu_cores == nominal)
+
     def test_x86_no_gpu_runs_s1_cpu(self):
         r = doctor(host(ram_gb=8, cpu_cores=4), pool='s1-cpu')
         p = pools(r)
