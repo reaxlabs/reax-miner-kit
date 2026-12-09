@@ -382,7 +382,7 @@ def fit(release, entry, host, gpus):
     req = release['requirements']
     for key, label, override in (('cpu_cores', 'CPU cores', entry.get('min_cpu_cores')), ('ram_gb', 'GB RAM', entry.get('min_ram_gb'))):
         nominal = override if override is not None else req[key]
-        floor = nominal * (RAM_TOLERANCE if key == 'ram_gb' and override is not None else 1)
+        floor = nominal * (RAM_TOLERANCE if key == 'ram_gb' else 1)
         have = host.get(key)
         if have is None or have < floor:
             reasons.append('Needs at least {} {}.'.format(nominal, label))

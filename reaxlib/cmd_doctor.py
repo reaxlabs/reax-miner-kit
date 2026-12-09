@@ -10,6 +10,7 @@ import urllib.request
 
 from . import descriptor, state, sysprobe
 from .cli import add_common
+from .models import RAM_TOLERANCE
 from .result import Result
 
 DOCKER_DOC = 'https://docs.docker.com/engine/install/'
@@ -69,9 +70,6 @@ def unmeasured_gpus(pool, gpus):
         return sorted({gpu['name'] for gpu in gpus if 'rtx pro 6000' not in gpu['name'].lower() or 'server edition' not in gpu['name'].lower()})
     tokens = pool['gpu'].get('unmeasured') or []
     return sorted({gpu['name'] for gpu in gpus if any(t.lower() in gpu['name'].lower() for t in tokens)})
-
-
-RAM_TOLERANCE = 0.9  # per-pool RAM overrides are nominal sizes (an "8 GB" Jetson reports ~7.4 GiB)
 
 
 def pool_host_reason(pool, host):
@@ -201,11 +199,10 @@ def diagnose(args, probe=None, host=None, release=None):
     def need(pool, key):
         """(nominal minimum, minimum the host must reach) for cpu_cores/ram_gb; per-pool overrides win over the global requirement."""
         override = pool.get('min_' + key if key == 'ram_gb' else 'min_cpu_cores')
-        if override is None:
-            return req[key], req[key]
-        return override, override * (RAM_TOLERANCE if key == 'ram_gb' else 1)
+        nominal = req[key] if override is None else override
+        return nominal, nominal * (RAM_TOLERANCE if key == 'ram_gb' else 1)
     for key, label in [('cpu_cores', 'CPU cores'), ('ram_gb', 'RAM GB')]:
-        minimum = max([need(p, key) for p in target] or [(req[key], req[key])], key=lambda pair: pair[1])
+        minimum = max([need(p, key) for p in target] or [need({}, key)], key=lambda pair: pair[1])
         if host.get(key) is None or host[key] < minimum[1]:
             block(key, 'Mining requires at least {} {}.'.format(minimum[0], label), 'Use a host with the required capacity.')
     python_version = tuple(int(x) for x in host['python_version'].split('.')[:2])
