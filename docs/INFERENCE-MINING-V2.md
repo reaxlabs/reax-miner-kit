@@ -1,6 +1,6 @@
 # Inference mining v2
 
-**Rules version 1.3, 7 December 2026** (rule 10 now says operators alone are responsible for every licence their setup requires, including NVIDIA's; we do not verify licences). **Version 1.2 was announced in #92 on 30 November 2026 at 16:23 UTC.** The 50 % operator ceiling includes any pioneer bonus. [The rules in full](#the-rules-in-full-binding-text) govern the announced validator release. The 50 % payout cap starts when paid mining v2 opens. The separate paid-opening announcement will be posted in #92 at least 24 hours beforehand.
+**Rules version 1.3.1** (rule 5 explains how the network-wide emission rules handle unpaid pot balances after the transition. Direct pay and caps still apply). **Version 1.3, 7 December 2026** (rule 10: operators are solely responsible for every licence their setup requires, including NVIDIA's; we do not verify licences). **Version 1.2 was announced in #92 on 30 November 2026 at 16:23 UTC.** The pioneer bonus is included in the final 50 % payout cap for each operator in each model pot. The 50 % payout cap applies since paid mining v2 opened on 4 December 2026 at 14:00 UTC. Read [the rules in full](#the-rules-in-full-binding-text) and the [paid start update](#paid-start-update).
 
 ## Paid start update
 
@@ -40,9 +40,7 @@ later real customer requests. You are paid for verified serving capacity in that
    exactly.
 4. **Base pay = pot budget x your share, limited by your base cap.** Total pay, including the pioneer bonus, is capped at 50 % of each pot per operator.
 
-Money a pot cannot pay out (no operator yet, or above someone's cap) is **not** handed to other miners or other pots.
-During the first 7 days it goes to today's pools; after that it is burned. Rewards are variable subnet emissions and can
-be zero. Nothing already earned is taken away.
+Any pot budget left after base pay and eligible pioneer bonuses is not paid to the pot's operators. During the first seven days, available balances may fund the legacy transition up to its limit. After the transition, any unpaid pot balance is handled by the network-wide emission rules. It does not increase direct pay from an individual model pot. Rewards are variable subnet emissions and can be zero. Nothing already earned is taken away.
 
 ## Pots and caps
 
@@ -67,8 +65,8 @@ emissions, before the cap, the pioneer bonus and any EU-layer pay. Pay starts on
 | Blink v0.3 (48 GB) | 450 x 0.6 / 7.63 = **35.4** | 3.54 % |
 | Torchcast Decision 4B (16 GB) | 450 x 0.15 / 7.63 = **8.8** | 0.88 % |
 
-A listed pot that has not opened keeps its budget unpaid. It does not raise any open pot's budget. During the first 7
-days after launch it goes to today's pools (never more than today), after that it is burned. The worked examples below use the same 7.63.
+A listed pot that has not opened keeps its budget unpaid. Rule 5 governs that balance. Each open pot retains its
+assigned budget. The worked examples below use the same 7.63.
 
 ## Worked examples (in alpha, not prices)
 
@@ -86,8 +84,7 @@ makes every pot slightly smaller.
 | the CPU model (Laya) | 450 x 0.03 / 7.63 = **1.8** |
 
 **Example A, two operators and the cap.** In the d3 pot (59.0), operator A has 3 full units and operator B has 1.
-A's share is 75 %, capped at 50 %: **29.5**. B's share is 25 %: **14.7**. The remaining 14.7 is not paid to A or B; in the
-first 7 days it goes to today's pools, then it is burned. If a third operator C joins with 2 units, the shares become A 50 %,
+A's share is 75 %, capped at 50 %: **29.5**. B's share is 25 %: **14.7**. The remaining 14.7 is not paid to A or B. In the first seven days it may fund today's pools up to their transition limit; after that it is handled by the network-wide emission rules. If a third operator C joins with 2 units, the shares become A 50 %,
 B 16.7 %, C 33.3 %: A **29.5**, B **9.8**, C **19.7**, and nothing is left unpaid.
 
 **Example B, a small node alone.** Operator D is alone in the elephant-1 pot (20.6) with a slow GPU worth 0.4 units. Its base cap is 0.4 x 50 % = 20 %: **4.1**. It needs one full unit to qualify for pioneer eligibility.
@@ -218,8 +215,7 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 4. **Pioneer bonus.** On a newly listed model (or one with no operator for 7 days), the 1st, 2nd and 3rd operator that
    qualify with at least one full unit get +50 %, +25 % and +12.5 % on their pay. Each bonus falls linearly to 0 within 48 h
    of that operator's own qualification. Each extra payment is limited to the headroom below the 50 % total cap, with all extras funded from the pot's unpaid budget. If needed, eligible extras shrink proportionally to fit that budget. Base payments stay fixed. Once per coldkey per model; at most one bonus round per model per 30 days.
-5. **No redistribution.** The pot balance left after base payments and eligible pioneer extras stays unpaid to the pot operators.
-   During the first 7 days it goes to the current pools (rule 7); after that it is burned. No limit on operators per pot.
+5. **No extra direct pay from unpaid pot balance.** Pot budget remaining after base pay and eligible pioneer bonuses is not paid to the pot's operators. During the first seven days, available balances may fund the legacy transition up to its limit (rule 7). After the transition, any unpaid pot balance is handled by the network-wide emission rules. It does not increase direct pay from an individual model pot. There is no limit on operators per pot.
 6. **The list.** Models come from the top of the decision leaderboards (Hugging Face Decision Index, Artificial Analysis
    Decision Index, JevBench open-weights capability and composite), the models customers use on decisionmodels.io, and our
    own REAX model, all with a licence that allows commercial serving. Adding a model needs no notice. Removing a model is
