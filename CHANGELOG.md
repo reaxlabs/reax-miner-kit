@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — next patch
+## 0.2.6 — 2026-12-09
 
 - Apply the existing 90% RAM tolerance to global requirements in both `doctor` and model hardware checks.
   A nominal 32 GB host reporting 30.2 GiB now passes; 28.0 GiB still fails. Messages continue to show the
