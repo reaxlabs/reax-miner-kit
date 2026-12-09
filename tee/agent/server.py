@@ -430,6 +430,8 @@ class ConnectionLimits:
 
 
 class AttestationServer(ThreadingHTTPServer):
+    # Absorb short TCP bursts before the per-source and global admission checks.
+    request_queue_size = 128
     daemon_threads = True
     pot = None
     allowed = None

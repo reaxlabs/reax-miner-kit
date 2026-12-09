@@ -82,6 +82,15 @@ def assert_closed(sock):
         pass
 
 
+def test_listen_queue_can_hold_the_default_connection_budget(monkeypatch):
+    monkeypatch.delenv('SN92_MAX_CONN', raising=False)
+    with server.AttestationServer(('127.0.0.1', 0), server.Handler) as httpd, ExitStack() as clients:
+        # Leave the server idle so every connection has to fit in the kernel queue.
+        for _ in range(httpd.connection_limits.max_conn):
+            clients.enter_context(socket.create_connection(httpd.server_address, timeout=.2))
+        assert httpd.connection_limits.active == 0
+
+
 @pytest.mark.parametrize('tls', [False, True])
 def test_public_flood_preserves_validator_slots(services, monkeypatch, caplog, tls):
     limits = server.ConnectionLimits(max_conn=6, reserved_conn=2, per_ip=16)

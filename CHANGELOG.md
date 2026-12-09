@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.7 — 2026-12-09
+
+- Increase the TEE attestation listener backlog to 128 to absorb short bursts.
+  The existing per-source and global admission limits still apply.
+
 ## 0.2.6 — 2026-12-09
 
 - Apply the existing 90% RAM tolerance to global requirements in both `doctor` and model hardware checks.
