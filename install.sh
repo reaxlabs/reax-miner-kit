@@ -84,7 +84,9 @@ parse_args() {
   [ -z "$COMMIT" ] || [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die 2 "--commit must be the full 40-character lower-case commit hash"
   [ -z "$GPU" ] || [[ "$GPU" =~ ^[0-9]{1,2}$ ]] || die 2 "--gpu must be a GPU number such as 0"
   case "$MODE" in mainnet|testnet) ;; *) die 2 "--mode must be mainnet or testnet" ;; esac
-  [ -n "$KIT_DIR" ] && [ "$KIT_DIR" != "/reax-miner-kit" ] || die 2 "cannot work out where to put the kit; pass --dir"
+  if [[ -z "$KIT_DIR" || "$KIT_DIR" == "/reax-miner-kit" ]]; then
+    die 2 "cannot work out where to put the kit; pass --dir"
+  fi
   if [ "$REPO" != "$KIT_URL" ]; then warn "using a different kit repository: $REPO (the pinned tag and --commit still apply)"; fi
 }
 
