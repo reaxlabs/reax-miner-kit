@@ -1,0 +1,26 @@
+[Unit]
+Description=SN92 in-VM attestation agent
+After=network-online.target wg-quick@wg0.service sn92-gpu-check.service
+Wants=network-online.target wg-quick@wg0.service sn92-gpu-check.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/sn92-agent/src
+RuntimeDirectory=sn92/tls
+RuntimeDirectoryMode=0700
+Environment=SN92_WORKLOAD_CONFIG=/etc/sn92/workload.json
+Environment=SN92_TLS_TMPDIR=/run/sn92/tls
+# Set SN92_MINER_HOTKEY and optional SN92_VALIDATOR_ALLOW in agent.env.
+EnvironmentFile=/etc/sn92/agent.env
+ExecStart=/opt/sn92-agent/venv/bin/python -m agent.server
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/sys/kernel/config/tsm/report /run/sn92/tls
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

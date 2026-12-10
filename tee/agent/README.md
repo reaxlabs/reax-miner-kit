@@ -22,35 +22,10 @@ Create `/etc/sn92/workload.json`, root-owned and not group/world writable, with 
 
 Create root-owned `/etc/sn92/agent.env` with required `SN92_MINER_HOTKEY=<miner SS58 hotkey>` and `SN92_WG_PUBLIC_KEY=<base64 public key>`; the agent refuses to start without a hotkey of SS58 shape and rejects challenges for other hotkeys. Optionally set `SN92_VALIDATOR_ALLOW` to a comma-separated list of allowed source CIDRs (for example `192.0.2.0/24,2001:db8::/32`); an unset variable allows all sources and an empty or invalid list prevents startup. The WireGuard public key an empty value means no WireGuard interface and the node is not routable. Alternatively omit that variable and install `wireguard-tools` to read `wg show wg0 public-key`; set `SN92_WG_INTERFACE` to select another interface. Set `SN92_LISTEN_HOST` and `SN92_LISTEN_PORT` to override the default `0.0.0.0:8443`. `SN92_WG_LISTEN_HOST` optionally adds a second listener on that address and port; the wildcard listener already covers it. Both listeners share a limit of one matching attestation per source IP per 10 seconds and six globally per 10 seconds, as well as a 4 KiB request-body limit. Matching requests count even if evidence collection fails. TLS handshakes have a 10-second timeout, followed by a 30-second total request deadline.
 
-Install `/etc/systemd/system/sn92-attest.service`:
+Install the [systemd unit](sn92-attest.service) from the repository root:
 
-```ini
-[Unit]
-Description=SN92 in-VM attestation agent
-After=network-online.target wg-quick@wg0.service sn92-gpu-check.service
-Wants=network-online.target wg-quick@wg0.service sn92-gpu-check.service
-
-[Service]
-Type=simple
-User=root
-WorkingDirectory=/opt/sn92-agent/src
-RuntimeDirectory=sn92/tls
-RuntimeDirectoryMode=0700
-Environment=SN92_WORKLOAD_CONFIG=/etc/sn92/workload.json
-Environment=SN92_TLS_TMPDIR=/run/sn92/tls
-# Set SN92_MINER_HOTKEY and optional SN92_VALIDATOR_ALLOW in agent.env.
-EnvironmentFile=/etc/sn92/agent.env
-ExecStart=/opt/sn92-agent/venv/bin/python -m agent.server
-Restart=on-failure
-NoNewPrivileges=true
-ProtectSystem=strict
-ProtectHome=true
-PrivateTmp=true
-ReadWritePaths=/sys/kernel/config/tsm/report /run/sn92/tls
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-
-[Install]
-WantedBy=multi-user.target
+```sh
+sudo install -m 0644 tee/agent/sn92-attest.service /etc/systemd/system/sn92-attest.service
 ```
 
 Enable and self-test:
