@@ -28,7 +28,7 @@ class DescriptorModelsTest(unittest.TestCase):
 
     def test_example_models_are_all_coming_with_placeholders(self):
         example = example_release()
-        self.assertEqual(len(example['models']), 13)  # reax-1-3 is not part of the v2 pots for now (#86886)
+        self.assertEqual(len(example['models']), 12)  # reax-1-3 outside v2 pots (#86886); elephant-1 withdrawn (#145178)
         for model in example['models']:
             self.assertEqual(model['status'], 'coming')
             self.assertTrue(models.is_placeholder(model['runtime']['digest']), model['id'])
@@ -46,7 +46,7 @@ class DescriptorModelsTest(unittest.TestCase):
         self.assertIn('Blackwell only', rows['blink-v0-3']['notes'])
         self.assertEqual(rows['kev-4b']['gpu']['min_vram_gb'], 16)
         self.assertIn('One request at a time', rows['kev-4b']['notes'])
-        self.assertIn('bf16 only', rows['elephant-1']['notes'])
+        self.assertNotIn('elephant-1', rows)
         self.assertIn('Up to 8 requests in flight', rows['torchcast-decision-4b']['notes'])
         self.assertEqual(rows['laya']['accelerator'], 'none')
         self.assertIn('CPU torch or ONNX, or GPU fp32 only', rows['laya']['notes'])

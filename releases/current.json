@@ -471,52 +471,6 @@
       "notes": "Blackwell only (NVFP4)."
     },
     {
-      "id": "elephant-1",
-      "name": "elephant-1",
-      "pot": "pot-elephant-1",
-      "status": "coming",
-      "weights": {
-        "repo": "baselabs/elephant-1",
-        "revision": "2e80345f1e41b2c1eaff8ae2538c0ac657210c44",
-        "gated": false,
-        "size_gb": 19,
-        "cache_id": "elephant-1",
-        "files": [
-          "chat_template.jinja",
-          "config.json",
-          "constraints.txt",
-          "generation_config.json",
-          "model.safetensors",
-          "processor_config.json",
-          "readout.json",
-          "tokenizer.json",
-          "tokenizer_config.json"
-        ]
-      },
-      "runtime": {
-        "image": "ghcr.io/reaxlabs/reax-model-elephant-1",
-        "digest": "sha256:fa17a1390a3a79a399879ce976e40d8ee241b03bb070310fa403bc300cc0f707",
-        "port": 8110,
-        "contract": "model-runtime/1"
-      },
-      "gpu": {
-        "class": "24 GB",
-        "min_vram_gb": 24,
-        "count": 1,
-        "vendor": "NVIDIA"
-      },
-      "unit_throughput": {
-        "unit": "decisions_per_s",
-        "per": "gpu",
-        "value": null,
-        "note": "unreleased post8.22 manifest: null throughput, pays nobody (#88313)"
-      },
-      "manifest_id": "TBD-elephant_1",
-      "commitment": "reax-s1/1:elephant-1:TBD-elephant_1",
-      "disk_gb": 23,
-      "notes": "bf16 only (fp8 parity FAIL); 24 GB min, ~21 GB used."
-    },
-    {
       "id": "torchcast-4b",
       "name": "Torchcast Decision 4B",
       "pot": "pot-torchcast-4b",

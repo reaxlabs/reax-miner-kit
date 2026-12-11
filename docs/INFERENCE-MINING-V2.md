@@ -71,15 +71,15 @@ assigned budget. The worked examples below use the same 7.63.
 ## Worked examples (in alpha, not prices)
 
 All examples count **alpha per 1,000 alpha of miner emissions**: whatever the subnet emits to miners, 450 of every 1,000
-go to the inference pots. They use the 12 global pots in the model list (weights add up to 7.63: six
-96 GB models, one 48 GB, two 24 GB, two 16 GB, one CPU) and no EU-layer pay. EU-layer pay comes out of the same 45 % and
+go to the inference pots. In the current validator release, pot weights total 7.63 (by hardware class: 1.0 for
+96 GB, 0.6 for 48 GB, 0.35 for 24 GB, 0.15 for 16 GB, 0.03 for CPU) and no EU-layer pay. EU-layer pay comes out of the same 45 % and
 makes every pot slightly smaller.
 
 | Pot | Budget per 1,000 alpha of miner emissions |
 |---|---|
 | a 96 GB model (e.g. d3) | 450 x 1.0 / 7.63 = **59.0** |
 | the 48 GB model (Blink) | 450 x 0.6 / 7.63 = **35.4** |
-| a 24 GB model (e.g. elephant-1) | 450 x 0.35 / 7.63 = **20.6** |
+| a 24 GB model (e.g. Clef Flash) | 450 x 0.35 / 7.63 = **20.6** |
 | a 16 GB model (e.g. Kev 4B) | 450 x 0.15 / 7.63 = **8.8** |
 | the CPU model (Laya) | 450 x 0.03 / 7.63 = **1.8** |
 
@@ -87,7 +87,7 @@ makes every pot slightly smaller.
 A's share is 75 %, capped at 50 %: **29.5**. B's share is 25 %: **14.7**. The remaining 14.7 is not paid to A or B. In the first seven days it may fund today's pools up to their transition limit; after that it is handled by the network-wide emission rules. If a third operator C joins with 2 units, the shares become A 50 %,
 B 16.7 %, C 33.3 %: A **29.5**, B **9.8**, C **19.7**, and nothing is left unpaid.
 
-**Example B, a small node alone.** Operator D is alone in the elephant-1 pot (20.6) with a slow GPU worth 0.4 units. Its base cap is 0.4 x 50 % = 20 %: **4.1**. It needs one full unit to qualify for pioneer eligibility.
+**Example B, a small node alone.** Operator D is alone in a 24 GB model pot (20.6) with a slow GPU worth 0.4 units. Its base cap is 0.4 x 50 % = 20 %: **4.1**. It needs one full unit to qualify for pioneer eligibility.
 
 **Example C, pioneer bonus.** A lone pioneer with one full unit has 50 % base pay, already reaching the total cap, so receives no bonus: total pay stays **50 % at qualification, after 24 hours and after 48 hours**. With 30 % base pay, a first pioneer can receive **45 %, 37.5 % and 30 %** at those times, assuming unchanged base pay and enough unpaid pot budget. All percentages are shares of that model's pot.
 
@@ -252,7 +252,6 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 | Karpo Decision 31B | 96 GB | subject to launch checks |
 | Clef 27B (Cloudflare/clef) | 96 GB | subject to launch checks |
 | Blink v0.3 NVFP4 | 48 GB, Blackwell only | subject to launch checks |
-| elephant-1 (bf16) | 24 GB | joins when its check passes |
 | Torchcast Decision 4B | 16 GB | subject to launch checks |
 | Kev 4B (no batching, one at a time) | 16 GB | joins when its check passes |
 | Laya 421M | CPU (or GPU in fp32) | joins when its check passes |
@@ -262,7 +261,7 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
 | AutoTrust Decider Pro 35B | 96 GB | joins when its check passes |
 | mammoth-1 | 96 GB | EU operators only |
 
-REAX 1.3 is outside the v2 pots for now. A model opens after its reference check passes. See the [live mining rules](https://reax.co/mining/v2/) for the current launch status.
+REAX 1.3 is outside the v2 pots for now, and elephant-1 has been withdrawn from the announced list. A model opens after its reference check passes and a listing decision is made. See the [live mining rules](https://reax.co/mining/v2/) for the current launch status.
 
 ## How to start
 ```sh
