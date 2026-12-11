@@ -33,7 +33,7 @@ later real customer requests. You are paid for verified serving capacity in that
    | 16 GB | 0.15 |
    | CPU | 0.03 |
 
-   A pot's budget = 45 % x its weight / the sum of the weights of all listed pots.
+   A pot's budget = 45 % x its weight / the total pot weight in the active validator configuration (currently 7.63; includes the retired elephant-1 slot until the next validator release updates it to 7.28).
 3. **Inside a pot you are paid by your share of the verified capacity** in that model: your capacity / all operators'
    capacity in the pot. Capacity is measured as today: secret reference answers, surprise load probes that hit all hotkeys
    of the pot at the same moment, and a strike resets you to zero. In global pots an answer must match the pinned reference
@@ -55,8 +55,8 @@ Any pot budget left after base pay and eligible pioneer bonuses is not paid to t
 
 ## Illustrative pot budgets
 
-For 12 listed global models the weights add up to **7.63** (six 96 GB models, one 48 GB, two 24 GB, two
-16 GB, one CPU; mammoth-1 is EU-only and not counted). The examples below show budgets per 1,000 alpha of miner
+In the current validator release, configured global pot weights add up to **7.63** (11 active global models — six 96 GB, one 48 GB, one 24 GB, two
+16 GB, one CPU = 7.28 — plus the retired elephant-1 24 GB slot of 0.35 until the next validator release updates the denominator to 7.28; mammoth-1 is EU-only and not counted). The examples below show budgets per 1,000 alpha of miner
 emissions, before the cap, the pioneer bonus and any EU-layer pay. Pay starts only after the reference checks and the confirmed launch.
 
 | Pot | Budget per 1,000 alpha of miner emissions | Share of all miner emissions |
@@ -71,8 +71,8 @@ assigned budget. The worked examples below use the same 7.63.
 ## Worked examples (in alpha, not prices)
 
 All examples count **alpha per 1,000 alpha of miner emissions**: whatever the subnet emits to miners, 450 of every 1,000
-go to the inference pots. In the current validator release, pot weights total 7.63 (by hardware class: 1.0 for
-96 GB, 0.6 for 48 GB, 0.35 for 24 GB, 0.15 for 16 GB, 0.03 for CPU) and no EU-layer pay. EU-layer pay comes out of the same 45 % and
+go to the inference pots. In the current validator release, configured pot weights total 7.63 (by hardware class: 1.0 for
+96 GB, 0.6 for 48 GB, 0.35 for 24 GB, 0.15 for 16 GB, 0.03 for CPU; includes the retired elephant-1 slot until the next validator release updates it to 7.28) and no EU-layer pay. EU-layer pay comes out of the same 45 % and
 makes every pot slightly smaller.
 
 | Pot | Budget per 1,000 alpha of miner emissions |
@@ -175,8 +175,8 @@ A GPU, host, IP or hotkey cannot be in both layers. EU interest: ask in #92 and 
   different models from one /24 is fine.
 - **Can one GPU serve several pots?** Allowed, but no gain. Each pot measures capacity in its own model, so a split GPU shows
   only part of its capacity in each, and the full cap needs one full unit per pot.
-- **Do the pot budgets count only listed pots? Does an empty pot raise the others?** Budgets are divided by the weights of
-  all listed pots. A pot that has not opened or has no qualified operator does not raise the others.
+- **Do the pot budgets count only listed pots? Does an empty pot raise the others?** Budgets are divided by the total pot weight in the active
+  validator configuration (currently 7.63, which still includes the retired elephant-1 slot until the next validator release updates it to 7.28). A pot that has not opened or has no qualified operator does not raise the others.
 - **How does the 50 % limit work across hotkeys?** At paid opening, Rule 1.2 limits one operator to 50 % of each model's pot in total, including any pioneer bonus. Hotkeys linked by a shared coldkey, /24 network or multi-node gateway count together. A full GPU unit means one GPU of the model's class running at reference speed in our probes. Below one full unit, the base-pay limit scales with verified capacity; for example, 0.4 units can earn up to 20 % in base pay. The total cap still applies.
 - **Does an early TEE verification start my pioneer bonus or reserve a place?** No, they are separate. The pioneer clock
   starts when you qualify in a model's pot with a full unit. A TEE verdict only means your node counts as TEE once the TEE
