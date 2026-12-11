@@ -402,44 +402,6 @@
       "notes": "Blackwell only (NVFP4). Weight size and disk requirement are placeholders, not measured."
     },
     {
-      "id": "elephant-1",
-      "name": "elephant-1",
-      "pot": "pot-elephant-1",
-      "status": "coming",
-      "weights": {
-        "repo": "baselabs/elephant-1",
-        "revision": "2e80345f1e41b2c1eaff8ae2538c0ac657210c44",
-        "gated": false,
-        "size_gb": 1
-      },
-      "runtime": {
-        "image": "ghcr.io/reaxlabs/reax-model-elephant-1",
-        "digest": "sha256:TBD-elephant-1",
-        "port": 8110,
-        "env": {
-          "REAX_MODEL": "elephant-1",
-          "HF_HUB_OFFLINE": "1",
-          "TRANSFORMERS_OFFLINE": "1"
-        }
-      },
-      "gpu": {
-        "class": "24 GB",
-        "min_vram_gb": 24,
-        "count": 1,
-        "vendor": "NVIDIA"
-      },
-      "unit_throughput": {
-        "unit": "decisions_per_s",
-        "per": "gpu",
-        "value": null,
-        "note": "not measured yet"
-      },
-      "manifest_id": "TBD-elephant_1",
-      "commitment": "reax-s1/1:elephant-1:TBD-elephant_1",
-      "disk_gb": 1,
-      "notes": "bf16 only. Weight size and disk requirement are placeholders, not measured."
-    },
-    {
       "id": "torchcast-decision-4b",
       "name": "Torchcast Decision 4B",
       "pot": "pot-torchcast-decision-4b",
