@@ -4,5 +4,8 @@ set -euo pipefail
 source /etc/sn92/config
 [[ ${SN92_SERVING_IMAGE:-} =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]] || { echo 'Digest-pinned serving image required' >&2; exit 1; }
 [[ ${SN92_WG_IPV4:-} =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'WireGuard IPv4 required' >&2; exit 1; }
+# Avoid Podman's default 10.88.0.0/16 bridge colliding with wg0 (10.88.0.0/24).
+podman network exists sn92-local 2>/dev/null || podman network create --subnet 10.89.0.0/24 sn92-local >/dev/null
 # The approved image entrypoint must itself disable request/prompt logging.
-exec podman run --rm --name sn92-serving --pull=never --device nvidia.com/gpu=all --tmpfs /tmp:rw,nosuid,nodev,noexec --publish "$SN92_WG_IPV4:8080:8080/tcp" "$SN92_SERVING_IMAGE"
+# Confidential computing breaks vLLM's V2 model runner (stale host buffers -> flat logprobs).
+exec podman run --rm --name sn92-serving --network sn92-local --pull=never --device nvidia.com/gpu=all --tmpfs /tmp:rw,nosuid,nodev,noexec -e VLLM_USE_V2_MODEL_RUNNER=0 --publish "$SN92_WG_IPV4:8080:8080/tcp" "$SN92_SERVING_IMAGE"
