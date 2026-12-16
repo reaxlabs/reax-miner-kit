@@ -100,7 +100,8 @@ Keep `REAX_MODEL` unset and omit `REAX_MODELS` from `miner.env` to use the pair 
 alongside the Compose files. The legacy example reports a model without a configured sidecar, including Blink.
 For a separate Blink miner, run `./reaxctl up --model blink-v03 --confirm-mainnet` from the kit directory on a separate
 machine or follow the [multi-GPU setup notes](ONE-LINE.md#several-gpus-or-machines) for a shared machine.
-EU operators use `--eu` for the standalone setup and need separate serving approval for each model.
+Both models on one hotkey must use the same mining layer. EU operators use `--eu` for the standalone setup
+and need separate serving approval for each model.
 Use [the live rules](https://reax.co/mining/v2/) to check which pots are open.
 
 ## Commands inside the miner image
