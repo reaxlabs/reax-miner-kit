@@ -107,11 +107,11 @@ TEE for everyone else: TEE-attested GPU-hours count 1.5x in every pot as soon as
 
 ## Several GPUs or machines
 
-`up` sets up **one runtime sidecar on one GPU** per state directory. The usual way to use more hardware is one hotkey per machine: run the one-liner on each machine.
+`up` configures one runtime sidecar on one GPU. Use `--gpu N` to select the GPU.
 
-- On a machine with several GPUs, `--gpu N` picks the GPU for that setup.
-- To serve several GPUs or machines behind **one** hotkey, the miner needs a list of sidecar URLs (`REAX_<MODEL>_RUNTIME_URLS`). That fan-out is described in "Several GPUs or machines behind one hotkey" of MINER.md in the subnet repository. `up` does not set it up yet; the one-line commands handle the single-sidecar case.
-- Several hotkeys on one machine gain nothing: the validators probe all of them at once and they share the machine.
+- For several GPUs in the same model pot, use one registered hotkey per GPU. On a shared machine, configure a separate state directory, loopback sidecar port and miner axon port for each instance. The one-liner uses the model's default sidecar port and a shared service name, so set up the additional instances manually. Keep every sidecar bound to loopback.
+- The validator measures each GPU's capacity and combines the verified capacity under the same operator, subject to the 50% pot cap. Hotkeys sharing a single GPU compete for its capacity during simultaneous probes.
+- A runtime URL list behind one hotkey is supported only for `s1-fast` and `s1-pro`. See [the subnet miner guide](https://github.com/reaxlabs/reax-subnet/blob/main/docs/MINER.md#several-gpus-or-machines-behind-one-hotkey) for that setup.
 
 ## When something stops
 
