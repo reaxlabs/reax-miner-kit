@@ -62,8 +62,13 @@ prompts and outputs there.
    public IP and the WireGuard public key from `cat /run/sn92/wg-public` (do not post the IP publicly). The key changes
    on every boot, so register it again after a reboot. Counting resumes after the next good verdict.
 
-Podman tips from our live runs: tmpfs mounts need `U` (not `uid=`), and `--read-only` containers break
-`nvidia-cdi-hook`.
+Podman tips from our live runs: tmpfs mounts need `U` (not `uid=`), `--read-only` containers break
+`nvidia-cdi-hook`, every confidential-mode serving container must pass `-e VLLM_USE_V2_MODEL_RUNNER=0`
+(required for vLLM-backed images under NVIDIA CC so logprobs do not collapse to flat probabilities; harmless
+for native PyTorch runtimes), and bridged Podman containers (`-p` / `--publish`) must use a dedicated
+non-overlapping network (`podman network create --subnet 10.89.0.0/24 sn92-local` + `--network sn92-local`)
+because Podman's default `10.88.0.0/16` bridge collides with `wg0` (`10.88.0.0/24`) and misroutes loopback
+DNAT traffic out `wg0`.
 
 ## T2: confirm the image before renting
 
