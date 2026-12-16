@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-16
+
+- Run Mammoth and Blink from one opt-in Compose file with separate hotkeys and ports, using the
+  pinned runtime images and manifests from the standalone Kit setups.
+- Read `REAX_MODELS` from `miner.env` in the legacy Compose example. Report the model and a working
+  setup path when the example has no sidecar for it.
+
 ## 0.2.7 — 2026-12-09
 
 - Increase the TEE attestation listener backlog to 128 to absorb short bursts.

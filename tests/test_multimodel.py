@@ -2,6 +2,9 @@ import os as _os; _os.environ.setdefault("REAX_OFFLINE", "1")  # tests never tou
 import json
 import pathlib
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from reaxlib import cmd_install as install, descriptor
@@ -35,7 +38,8 @@ class MultiModelTemplateTest(unittest.TestCase):
             port = pool['sidecar_port']
             self.assertIn('RUNTIME_PORT: "%d"' % port, self.compose)
             self.assertIn('REAX_%s_RUNTIME_URL: http://127.0.0.1:%d' % (name, port), self.compose)
-        self.assertIn('REAX_MODELS: s1-lite,s1-cpu', self.compose)
+        self.assertIn('"/opt/reax/multimodel-entrypoint.py", "s1-lite,s1-cpu"', self.compose)
+        self.assertNotIn('REAX_MODELS:', self.compose)
         self.assertEqual(self.compose.count('RUNTIME_HOST: 127.0.0.1'), 2)
         self.assertNotIn('REAX_MODEL:', self.compose)
         self.assertNotIn('ports:', self.compose)
@@ -78,6 +82,70 @@ class MultiModelTemplateTest(unittest.TestCase):
         for pool_id in ('s1-lite', 's1-cpu'):
             w = self.pools[pool_id]['weights']
             self.assertIn('hf download %s %s --revision %s' % (w['repo'], w['files'][0], w['revision']), self.docs)
+
+
+class MammothBlinkTest(unittest.TestCase):
+    def test_pins_match_the_single_model_descriptor(self):
+        release = bundled()
+        blink = next(model for model in release['models'] if model['id'] == 'blink-v03')
+        mammoth = next(pool for pool in release['pools'] if pool['id'] == 's1-pro')
+        compose = (ROOT / 'service/docker-compose.mammoth-blink.example.yml').read_text()
+        self.assertIn(install.image_ref(release, 's1_pro_runtime'), compose)
+        self.assertIn(install.image_ref(release, 'miner'), compose)
+        self.assertIn(blink['runtime']['image'] + '@' + blink['runtime']['digest'], compose)
+        self.assertIn('127.0.0.1:{}:8080'.format(blink['runtime']['port']), compose)
+        self.assertIn('REAX_BLINK_V03_RUNTIME_URL: http://127.0.0.1:{}'.format(blink['runtime']['port']), compose)
+        self.assertIn('REAX_S1_PRO_RUNTIME_URL: http://127.0.0.1:{}'.format(mammoth['sidecar_port']), compose)
+        self.assertIn('/weights:ro', compose)
+        self.assertIn('/weights/{cache_id}/{revision}/.runtime.lock'.format(**blink['weights']), compose)
+        self.assertIn(blink['manifest_id'], (ROOT / 'docs/MULTIMODEL.md').read_text())
+
+    def run_entrypoint(self, settings, *args):
+        script = ROOT / 'service/multimodel-entrypoint.py'
+        return subprocess.run(
+            [sys.executable, '-I', str(script), *args],
+            env=settings, capture_output=True, text=True, timeout=5,
+        )
+
+    def test_legacy_entrypoint_defaults_and_passes_through_to_miner(self):
+        with tempfile.TemporaryDirectory() as directory:
+            miner = pathlib.Path(directory) / 'reax-miner'
+            miner.write_text('#!/bin/sh\nprintf "%s\\n" "$REAX_MODELS" "$@"\n')
+            miner.chmod(0o755)
+            settings = {
+                'PATH': directory,
+                'REAX_S1_LITE_RUNTIME_URL': 'http://127.0.0.1:8103',
+                'REAX_S1_CPU_RUNTIME_URL': 'http://127.0.0.1:8104',
+            }
+            result = self.run_entrypoint(settings, 's1-lite,s1-cpu', 's1-lite,s1-cpu', '--example')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ['s1-lite,s1-cpu', '--example'])
+
+    def test_paired_entrypoint_rejects_reuse_of_the_same_hotkey(self):
+        result = self.run_entrypoint(
+            {'REAX_WALLET_HOTKEY': 'same', 'REAX_KIT_OTHER_HOTKEY': 'same'}, '--separate-hotkeys',
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('different registered hotkeys', result.stderr)
+
+    def test_legacy_entrypoint_explains_blink_before_miner_starts(self):
+        result = self.run_entrypoint(
+            {'REAX_MODELS': 's1-pro, blink-v03', 'REAX_S1_PRO_RUNTIME_URL': 'http://127.0.0.1:8102'},
+            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu',
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('blink-v03 has no runtime sidecar', result.stderr)
+        self.assertIn('docker-compose.mammoth-blink.example.yml', result.stderr)
+        self.assertIn('./reaxctl up --model blink-v03 --confirm-mainnet', result.stderr)
+
+    def test_check_only_reads_explicit_legacy_models(self):
+        result = self.run_entrypoint(
+            {'REAX_MODELS': 's1-cpu,s1-lite', 'REAX_S1_LITE_RUNTIME_URL': 'http://127.0.0.1:8103',
+             'REAX_S1_CPU_RUNTIME_URL': 'http://127.0.0.1:8104'},
+            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu', '--check-models',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), 'REAX_MODELS: s1-cpu,s1-lite')
 
 
 class BundledDescriptorTest(unittest.TestCase):
