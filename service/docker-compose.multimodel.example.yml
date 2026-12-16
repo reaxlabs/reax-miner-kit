@@ -10,8 +10,9 @@
 #
 # The tag is mutable on GHCR: for a final release use the name@sha256:... digests from releases/current.json.
 # Another model: add its sidecar block (s1-fast 8101 / s1-pro 8102: copy service/docker-compose.s1-pro.yml and change port and
-# weights; they use RUNTIME_HOST / RUNTIME_PORT), list it in REAX_MODELS and add its REAX_<MODEL>_RUNTIME_URL. Every model needs its
+# weights; they use RUNTIME_HOST / RUNTIME_PORT), set REAX_MODELS in miner.env and add its REAX_<MODEL>_RUNTIME_URL. Every model needs its
 # own port and weights directory; the miner refuses two models on one URL. Never publish a sidecar port (8101-8104, 8000).
+# For Mammoth with Blink, use docker-compose.mammoth-blink.example.yml.
 services:
   runtime-s1-lite:
     image: ghcr.io/reaxlabs/reax-s1-lite-runtime@sha256:73cddba2fe765586daab68795936eeba02ce0bf674019c95ad13ce194509cd9f   # pin by digest for a final release (Jetson: reax-s1-lite-runtime-jetson)
@@ -55,6 +56,7 @@ services:
     logging: {driver: json-file, options: {max-size: "50m", max-file: "5"}}
   miner:
     image: ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c   # pin by digest for a final release
+    entrypoint: ["python3", "-I", "/opt/reax/multimodel-entrypoint.py", "s1-lite,s1-cpu", "s1-fast,s1-pro,s1-lite,s1-cpu"]
     user: "${REAX_UID:?set REAX_UID=$(id -u)}:${REAX_GID:?set REAX_GID=$(id -g)}"
     init: true
     network_mode: host
@@ -69,7 +71,6 @@ services:
         condition: service_healthy
     environment:
       REAX_MECHANISM: s1
-      REAX_MODELS: s1-lite,s1-cpu      # at least two, each once; leave REAX_MODEL unset (the first listed is the primary model)
       REAX_S1_LITE_RUNTIME_URL: http://127.0.0.1:8103
       REAX_S1_CPU_RUNTIME_URL: http://127.0.0.1:8104
       REAX_RUNTIME_TOKEN_FILE: /run/reax-runtime-token
@@ -81,4 +82,9 @@ services:
       - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME:?set REAX_WALLET_NAME}/hotkeys/${REAX_WALLET_HOTKEY:?set REAX_WALLET_HOTKEY}:/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_WALLET_HOTKEY}:ro
       - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:ro
       - ./secrets/runtime-token:/run/reax-runtime-token:ro
+      - type: bind
+        source: ./multimodel-entrypoint.py
+        target: /opt/reax/multimodel-entrypoint.py
+        read_only: true
+        bind: {create_host_path: false}
     logging: {driver: json-file, options: {max-size: "50m", max-file: "5"}}

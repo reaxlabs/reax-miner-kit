@@ -1,4 +1,4 @@
-# Several models on one hotkey, and a competition entry next to it (kit 0.1.9)
+# Several models on one hotkey, and a competition entry next to it
 
 From chain block **9331987** (about 13:00 UTC on 21 October 2026) one hotkey can
 
@@ -25,7 +25,7 @@ the pool you installed.
 | s1-lite | `s1_lite_runtime` (`s1_lite_runtime_jetson` on a Jetson) | 8103 | `REAX_S1_LITE_RUNTIME_URL=http://127.0.0.1:8103` |
 | s1-cpu | `s1_cpu_runtime` | 8104 | `REAX_S1_CPU_RUNTIME_URL=http://127.0.0.1:8104` |
 
-* `REAX_MODELS=s1-lite,s1-cpu` (comma-separated, each model at most once, at least two; the first is the primary model). Leave
+* In `miner.env`, set `REAX_MODELS=s1-lite,s1-cpu` (comma-separated, each model at most once, at least two; the first is the primary model). Leave
   `REAX_MODEL` unset: if you set it, it must be in the list.
 * Every model has its **own sidecar**, own port and own weights directory, with the **same** `REAX_RUNTIME_TOKEN_FILE` token. Two
   models must not share a URL. Hardware is per model: the sidecars together must fit the machine (you save registrations, not
@@ -69,9 +69,39 @@ curl -s http://127.0.0.1:8091/health
 ```
 
 Registration of the hotkey is a human step in your own wallet, as for one model (`reaxctl wallet`, https://reax.dev/register/).
-For another combination copy the sidecar block of each model from the table (s1-fast and s1-pro use `RUNE_HOST`/`RUNE_PORT`
-and the s1-pro compose file in this repository for the sidecar settings: `RUNE_DETERMINISTIC=1`, the gated weights).
+For another legacy combination, add each runtime listed in the table and set its URL on the miner.
+For Mammoth, use the reference runtime settings and public weights in `service/docker-compose.s1-pro.yml`.
 Run `reax-selfcheck --model <model>` per model before you register (see below).
+
+## Mammoth and Blink on one hotkey
+
+Use [the Mammoth/Blink example](../service/docker-compose.mammoth-blink.example.yml) from the kit's `service/` directory.
+It serves `s1-pro,blink-v03` and uses the same pinned images and weights as the standalone Kit setups. Blink uses manifest
+`77e5560245da0283` and needs a supported Blackwell GPU with at least 48 GB. Use a separate measured GPU for Mammoth.
+Set the distinct GPU indices, weight paths and wallet variables below. Keep the two runtime ports (8102 and 8109)
+on loopback and use Docker Engine 28.3.3 or later for Blink's loopback port binding.
+
+```sh
+# From the kit checkout. Run the miner.env and runtime-token preparation above for a fresh Compose setup.
+cd service
+export REAX_MAMMOTH_GPU=0 REAX_BLINK_GPU=1
+export REAX_S1_PRO_WEIGHTS=/srv/reax/mammoth-1 REAX_BLINK_CACHE=/srv/reax/blink-packaged
+hf download baselabs/mammoth-1 --revision 61cec44c281c693992e3d6ebeb44dd3402dfa186 --local-dir "$REAX_S1_PRO_WEIGHTS"
+blink_revision=08caad20c1574fb76341ca809ff38fdb081f7d4a
+blink_weights="$REAX_BLINK_CACHE/blink-v0.3/$blink_revision"
+hf download PixilabAI/Blink-v0.3-26B-A4B-NVFP4 --revision "$blink_revision" --local-dir "$blink_weights"
+touch "$blink_weights/.runtime.lock"
+(cd ../configs/rtx-pro-6000-blackwell-server && sha256sum -c SHA256SUMS)
+docker compose -f docker-compose.mammoth-blink.example.yml run --rm --no-deps miner --check-models
+docker compose -f docker-compose.mammoth-blink.example.yml up -d
+```
+
+Keep `REAX_MODEL` unset and omit `REAX_MODELS` from `miner.env` to use the pair above. Keep `multimodel-entrypoint.py`
+alongside the Compose files. The legacy example reports a model without a configured sidecar, including Blink.
+For a separate Blink miner, run `./reaxctl up --model blink-v03 --confirm-mainnet` from the kit directory on a separate
+machine or follow the [multi-GPU setup notes](ONE-LINE.md#several-gpus-or-machines) for a shared machine.
+EU operators use `--eu` for the standalone setup and need separate serving approval for each model.
+Use [the live rules](https://reax.co/mining/v2/) to check which pots are open.
 
 ## Commands inside the miner image
 

@@ -1,0 +1,97 @@
+# Optional two-GPU example. Prepare weights and miner.env as described in docs/MULTIMODEL.md.
+# Mammoth and Blink use the same pinned runtime contract as reaxctl up for each model.
+x-service: &service
+  user: "${REAX_UID:?set REAX_UID to your UID}:${REAX_GID:?set REAX_GID to your GID}"
+  init: true
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+services:
+  runtime-s1-pro:
+    <<: *service
+    image: ghcr.io/reaxlabs/reax-engine-ref-mammoth@sha256:3080a593060542bccbdaf7cf0c66593fc182d9753b3facd50206df86d93b8588
+    network_mode: host
+    read_only: true
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=16g"]
+    shm_size: "2g"
+    pids_limit: 4096
+    environment:
+      S1M_INTERNAL_TOKEN_FILE: /run/runtime-token
+      RUNTIME_HOST: 127.0.0.1
+      RUNTIME_PORT: "8102"
+      RUNTIME_UDS: ""
+      REAX_MODEL: mammoth-1
+      REAX_PROFILE: reference
+      CIE_LAZY_LOAD: "1"
+      REAX_MAX_WAIT_MS: "4"
+      FLA_CACHE_MODE: strict
+      FLA_CONFIG_DIR: /opt/reax/fla-configs/rtx-pro-6000-blackwell-server
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - ./secrets/runtime-token:/run/runtime-token:ro
+      - "${REAX_S1_PRO_WEIGHTS:?set REAX_S1_PRO_WEIGHTS to the pinned weights directory}:/model:ro"
+      - ../configs/rtx-pro-6000-blackwell-server:/opt/reax/fla-configs/rtx-pro-6000-blackwell-server:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${REAX_MAMMOTH_GPU:?set a GPU index for Mammoth}"]
+              capabilities: [gpu]
+  runtime-blink-v03:
+    <<: *service
+    image: ghcr.io/reaxlabs/reax-model-blink-v0.3@sha256:6a371f58eafd988a9942a8393be3e4a109529ea56ea66d3748b573627ea45fdf
+    ports:
+      - "127.0.0.1:8109:8080"
+    environment:
+      S1M_INTERNAL_TOKEN_FILE: /run/runtime-token
+      RUNTIME_PORT: "8080"
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./secrets/runtime-token:/run/runtime-token:ro
+      - "${REAX_BLINK_CACHE:?set REAX_BLINK_CACHE to the packaged weights root}:/weights:ro"
+      - type: bind
+        source: "${REAX_BLINK_CACHE}/blink-v0.3/08caad20c1574fb76341ca809ff38fdb081f7d4a/.runtime.lock"
+        target: /weights/blink-v0.3/08caad20c1574fb76341ca809ff38fdb081f7d4a/.runtime.lock
+        bind: {create_host_path: false}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${REAX_BLINK_GPU:?set a different GPU index for Blink}"]
+              capabilities: [gpu]
+  miner:
+    <<: *service
+    image: ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c
+    entrypoint: ["python3", "-I", "/opt/reax/multimodel-entrypoint.py", "s1-pro,blink-v03", "s1-pro,blink-v03"]
+    network_mode: host
+    env_file: miner.env
+    depends_on:
+      runtime-s1-pro:
+        condition: service_healthy
+      runtime-blink-v03:
+        condition: service_healthy
+    environment:
+      REAX_MECHANISM: s1
+      REAX_WALLET_PATH: /wallets
+      REAX_WALLET_NAME: "${REAX_WALLET_NAME:?set the wallet name}"
+      REAX_WALLET_HOTKEY: "${REAX_WALLET_HOTKEY:?set the hotkey name}"
+      REAX_S1_PRO_RUNTIME_URL: http://127.0.0.1:8102
+      REAX_BLINK_V03_RUNTIME_URL: http://127.0.0.1:8109
+      REAX_RUNTIME_TOKEN_FILE: /run/runtime-token
+      REAX_PUBLISH_COMMITMENT: "1"
+    ulimits:
+      nofile: {soft: 65536, hard: 65536}
+    volumes:
+      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME:?set the wallet name}/hotkeys/${REAX_WALLET_HOTKEY:?set the hotkey name}:/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_WALLET_HOTKEY}:ro
+      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:ro
+      - ./secrets/runtime-token:/run/runtime-token:ro
+      - type: bind
+        source: ./multimodel-entrypoint.py
+        target: /opt/reax/multimodel-entrypoint.py
+        read_only: true
+        bind: {create_host_path: false}
