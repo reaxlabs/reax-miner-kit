@@ -100,31 +100,38 @@ class MammothBlinkTest(unittest.TestCase):
         self.assertIn('/weights/{cache_id}/{revision}/.runtime.lock'.format(**blink['weights']), compose)
         self.assertIn(blink['manifest_id'], (ROOT / 'docs/MULTIMODEL.md').read_text())
 
-    def run_entrypoint(self, default, supported, settings, *args):
+    def run_entrypoint(self, settings, *args):
         script = ROOT / 'service/multimodel-entrypoint.py'
         return subprocess.run(
-            [sys.executable, '-I', str(script), default, supported, *args],
+            [sys.executable, '-I', str(script), *args],
             env=settings, capture_output=True, text=True, timeout=5,
         )
 
-    def test_paired_entrypoint_defaults_and_passes_through_to_miner(self):
+    def test_legacy_entrypoint_defaults_and_passes_through_to_miner(self):
         with tempfile.TemporaryDirectory() as directory:
             miner = pathlib.Path(directory) / 'reax-miner'
             miner.write_text('#!/bin/sh\nprintf "%s\\n" "$REAX_MODELS" "$@"\n')
             miner.chmod(0o755)
             settings = {
                 'PATH': directory,
-                'REAX_S1_PRO_RUNTIME_URL': 'http://127.0.0.1:8102',
-                'REAX_BLINK_V03_RUNTIME_URL': 'http://127.0.0.1:8109',
+                'REAX_S1_LITE_RUNTIME_URL': 'http://127.0.0.1:8103',
+                'REAX_S1_CPU_RUNTIME_URL': 'http://127.0.0.1:8104',
             }
-            result = self.run_entrypoint('s1-pro,blink-v03', 's1-pro,blink-v03', settings, '--example')
+            result = self.run_entrypoint(settings, 's1-lite,s1-cpu', 's1-lite,s1-cpu', '--example')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), ['s1-pro,blink-v03', '--example'])
+        self.assertEqual(result.stdout.splitlines(), ['s1-lite,s1-cpu', '--example'])
+
+    def test_paired_entrypoint_rejects_reuse_of_the_same_hotkey(self):
+        result = self.run_entrypoint(
+            {'REAX_WALLET_HOTKEY': 'same', 'REAX_KIT_OTHER_HOTKEY': 'same'}, '--separate-hotkeys',
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('different registered hotkeys', result.stderr)
 
     def test_legacy_entrypoint_explains_blink_before_miner_starts(self):
         result = self.run_entrypoint(
-            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu',
             {'REAX_MODELS': 's1-pro, blink-v03', 'REAX_S1_PRO_RUNTIME_URL': 'http://127.0.0.1:8102'},
+            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu',
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn('blink-v03 has no runtime sidecar', result.stderr)
@@ -133,10 +140,9 @@ class MammothBlinkTest(unittest.TestCase):
 
     def test_check_only_reads_explicit_legacy_models(self):
         result = self.run_entrypoint(
-            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu',
             {'REAX_MODELS': 's1-cpu,s1-lite', 'REAX_S1_LITE_RUNTIME_URL': 'http://127.0.0.1:8103',
              'REAX_S1_CPU_RUNTIME_URL': 'http://127.0.0.1:8104'},
-            '--check-models',
+            's1-lite,s1-cpu', 's1-fast,s1-pro,s1-lite,s1-cpu', '--check-models',
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), 'REAX_MODELS: s1-cpu,s1-lite')

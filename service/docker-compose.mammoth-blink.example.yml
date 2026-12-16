@@ -1,4 +1,4 @@
-# Optional two-GPU example. Prepare weights and miner.env as described in docs/MULTIMODEL.md.
+# Optional two-GPU example. Prepare weights and hotkeys as described in docs/MULTIMODEL.md.
 # Mammoth and Blink use the same pinned runtime contract as reaxctl up for each model.
 x-service: &service
   user: "${REAX_UID:?set REAX_UID to your UID}:${REAX_GID:?set REAX_GID to your GID}"
@@ -7,6 +7,28 @@ x-service: &service
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+x-miner: &miner
+  <<: *service
+  image: ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c
+  entrypoint: ["python3", "-I", "/opt/reax/multimodel-entrypoint.py", "--separate-hotkeys"]
+  network_mode: host
+  ulimits:
+    nofile: {soft: 65536, hard: 65536}
+x-miner-environment: &miner-environment
+  REAX_MECHANISM: s1
+  REAX_NETWORK: "${REAX_NETWORK:-finney}"
+  REAX_NETUID: "${REAX_NETUID:-92}"
+  REAX_EXTERNAL_IP: "${REAX_EXTERNAL_IP:?set the public miner IP}"
+  REAX_WALLET_PATH: /wallets
+  REAX_WALLET_NAME: "${REAX_WALLET_NAME:?set the wallet name}"
+  REAX_RUNTIME_TOKEN_FILE: /run/runtime-token
+  REAX_PUBLISH_COMMITMENT: "1"
+x-entrypoint: &entrypoint
+  type: bind
+  source: ./multimodel-entrypoint.py
+  target: /opt/reax/multimodel-entrypoint.py
+  read_only: true
+  bind: {create_host_path: false}
 
 services:
   runtime-s1-pro:
@@ -64,34 +86,37 @@ services:
             - driver: nvidia
               device_ids: ["${REAX_BLINK_GPU:?set a different GPU index for Blink}"]
               capabilities: [gpu]
-  miner:
-    <<: *service
-    image: ghcr.io/reaxlabs/reax-miner@sha256:89312b12bd4417fb390135f10e1f1b5604118273d36ab67261ccb5cad5f7145c
-    entrypoint: ["python3", "-I", "/opt/reax/multimodel-entrypoint.py", "s1-pro,blink-v03", "s1-pro,blink-v03"]
-    network_mode: host
-    env_file: miner.env
+  miner-s1-pro:
+    <<: *miner
     depends_on:
       runtime-s1-pro:
         condition: service_healthy
+    environment:
+      <<: *miner-environment
+      REAX_MODEL: s1-pro
+      REAX_WALLET_HOTKEY: "${REAX_MAMMOTH_HOTKEY:?set the Mammoth hotkey name}"
+      REAX_KIT_OTHER_HOTKEY: "${REAX_BLINK_HOTKEY:?set a different Blink hotkey name}"
+      REAX_MINER_PORT: "${REAX_MAMMOTH_PORT:-8091}"
+      REAX_S1_PRO_RUNTIME_URL: http://127.0.0.1:8102
+    volumes:
+      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_MAMMOTH_HOTKEY}:/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_MAMMOTH_HOTKEY}:ro
+      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:ro
+      - ./secrets/runtime-token:/run/runtime-token:ro
+      - *entrypoint
+  miner-blink-v03:
+    <<: *miner
+    depends_on:
       runtime-blink-v03:
         condition: service_healthy
     environment:
-      REAX_MECHANISM: s1
-      REAX_WALLET_PATH: /wallets
-      REAX_WALLET_NAME: "${REAX_WALLET_NAME:?set the wallet name}"
-      REAX_WALLET_HOTKEY: "${REAX_WALLET_HOTKEY:?set the hotkey name}"
-      REAX_S1_PRO_RUNTIME_URL: http://127.0.0.1:8102
+      <<: *miner-environment
+      REAX_MODEL: blink-v03
+      REAX_WALLET_HOTKEY: "${REAX_BLINK_HOTKEY:?set a different Blink hotkey name}"
+      REAX_KIT_OTHER_HOTKEY: "${REAX_MAMMOTH_HOTKEY:?set the Mammoth hotkey name}"
+      REAX_MINER_PORT: "${REAX_BLINK_PORT:-8092}"
       REAX_BLINK_V03_RUNTIME_URL: http://127.0.0.1:8109
-      REAX_RUNTIME_TOKEN_FILE: /run/runtime-token
-      REAX_PUBLISH_COMMITMENT: "1"
-    ulimits:
-      nofile: {soft: 65536, hard: 65536}
     volumes:
-      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME:?set the wallet name}/hotkeys/${REAX_WALLET_HOTKEY:?set the hotkey name}:/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_WALLET_HOTKEY}:ro
+      - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_BLINK_HOTKEY}:/wallets/${REAX_WALLET_NAME}/hotkeys/${REAX_BLINK_HOTKEY}:ro
       - ${HOME}/.bittensor/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:/wallets/${REAX_WALLET_NAME}/coldkeypub.txt:ro
       - ./secrets/runtime-token:/run/runtime-token:ro
-      - type: bind
-        source: ./multimodel-entrypoint.py
-        target: /opt/reax/multimodel-entrypoint.py
-        read_only: true
-        bind: {create_host_path: false}
+      - *entrypoint

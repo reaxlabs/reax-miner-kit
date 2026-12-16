@@ -5,8 +5,7 @@ import re
 import sys
 
 
-def main():
-    default, supported, *miner_args = sys.argv[1:]
+def configure_legacy_models(default, supported):
     configured = os.environ.get("REAX_MODELS") or default
     supported_models = supported.split(",")
     for model in map(str.strip, configured.split(",")):
@@ -25,10 +24,21 @@ def main():
         sys.exit(
             f"REAX_MODELS: {model} has no runtime sidecar in this Compose example. {alternative}"
         )
-    if miner_args == ["--check-models"]:
-        print(f"REAX_MODELS: {configured}")
-        return
     os.environ["REAX_MODELS"] = configured
+    return configured
+
+
+def main():
+    if sys.argv[1:2] == ["--separate-hotkeys"]:
+        miner_args = sys.argv[2:]
+        if os.environ["REAX_WALLET_HOTKEY"] == os.environ["REAX_KIT_OTHER_HOTKEY"]:
+            sys.exit("Set REAX_MAMMOTH_HOTKEY and REAX_BLINK_HOTKEY to different registered hotkeys.")
+    else:
+        default, supported, *miner_args = sys.argv[1:]
+        configured = configure_legacy_models(default, supported)
+        if miner_args == ["--check-models"]:
+            print(f"REAX_MODELS: {configured}")
+            return
     os.execvp("reax-miner", ["reax-miner", *miner_args])
 
 

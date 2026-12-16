@@ -2,8 +2,8 @@
 
 ## 0.2.8 — 2026-12-16
 
-- Add an opt-in Mammoth and Blink multi-model Compose example using the same pinned runtime images
-  and manifests as the standalone Kit setups.
+- Run Mammoth and Blink from one opt-in Compose file with separate hotkeys and ports, using the
+  pinned runtime images and manifests from the standalone Kit setups.
 - Read `REAX_MODELS` from `miner.env` in the legacy Compose example. Report the model and a working
   setup path when the example has no sidecar for it.
 
