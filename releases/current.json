@@ -1,7 +1,7 @@
 {
   "schema": "reax-release/1",
   "release_id": "1.2.0rc11.post8.22-pot1",
-  "updated": "2026-12-02",
+  "updated": "2026-12-17",
   "status": {
     "launch_status": "live",
     "live": true,
@@ -401,7 +401,7 @@
       },
       "runtime": {
         "image": "ghcr.io/reaxlabs/reax-model-clef",
-        "digest": "sha256:cd960341da6704ed5dbea42445b6807bd0c3a176c521b77e48feb26adbee16ac",
+        "digest": "sha256:83619d23d37e24357350acb5dd56d9e28dd6d3ad237fce62aed905a9a70256e0",
         "port": 8108,
         "contract": "model-runtime/1"
       },
