@@ -33,4 +33,4 @@ jobs:
           # exit 10 = requirement unmet (e.g. Python < 3.10 for mining tools); any other non-zero code is a failure
           ./reaxctl doctor --json || [ "$?" -eq 10 ]
           ./reaxctl models --offline --json | python3 -m json.tool > /dev/null
-          ./reaxctl up --model s1-fast --dry-run --offline --json | python3 -m json.tool > /dev/null
+          ./reaxctl up --model d3 --dry-run --offline --json | python3 -m json.tool > /dev/null

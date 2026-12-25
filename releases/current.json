@@ -56,6 +56,7 @@
     {
       "id": "s1-fast",
       "model": "Plumb-4B (s1-fast)",
+      "status": "retired",
       "weights": {
         "repo": "crh225/plumb-4b",
         "revision": "55de037801a8a9b9de3db5c0e16cef86210c2186",
@@ -81,6 +82,7 @@
     {
       "id": "s1-pro",
       "model": "baselabs/mammoth-1 (s1-pro)",
+      "status": "retired",
       "weights": {
         "repo": "baselabs/mammoth-1",
         "revision": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
@@ -128,6 +130,7 @@
     {
       "id": "s1-lite",
       "model": "Plumb-4B v5 GGUF Q8_0 (s1-lite)",
+      "status": "retired",
       "weights": {
         "repo": "crh225/plumb-4b-GGUF",
         "revision": "71c1c57e523219124f7be9c486d475d19891185f",
@@ -161,6 +164,7 @@
     {
       "id": "s1-cpu",
       "model": "Gutsy 0.8B v0.4 GGUF Q8_0 (s1-cpu)",
+      "status": "retired",
       "weights": {
         "repo": "kouhxp/gutsy",
         "revision": "f9995fe26a337f1a4ea3f1a5ed38c9799e5a8f63",

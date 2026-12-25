@@ -177,11 +177,19 @@ class UpDryRunTest(Harness):
         self.release = base_release()
         out = _io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = main(['up', '--model', 's1-fast', '--dry-run', '--json', '--offline', '--home', str(self.home)])
+            rc = main(['up', '--model', 'd3', '--dry-run', '--json', '--offline', '--home', str(self.home)])
         self.assertEqual(rc, 0)
         result = json.loads(out.getvalue())
         self.assertEqual((result['command'], result['schema']), ('up', 'reaxctl/1'))
-        self.assertEqual(result['data']['commitment'], 'reax-s1/1:s1-fast:ff6e01b983d48024')
+        self.assertEqual(result['data']['commitment'], 'reax-s1/1:d3:d34b3e6997fcd93c')
+        for legacy_id in ('s1-fast', 's1-pro', 's1-lite', 's1-cpu'):
+            out = _io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(['up', '--model', legacy_id, '--dry-run', '--json', '--offline', '--home', str(self.home)])
+            self.assertEqual(rc, 12, legacy_id)
+            blocked = json.loads(out.getvalue())
+            self.assertEqual(blocked['data']['model_status'], 'retired')
+            self.assertIn('retired', blocked['warnings'][0])
 
     def test_up_and_switch_need_a_model(self):
         for command in ('up', 'switch'):
@@ -804,7 +812,20 @@ class CatalogInstallTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.install()
 
-    def test_legacy_pool_install_is_unchanged(self):
+    def test_legacy_pool_install_is_blocked_on_mainnet_when_retired_but_localnet_works(self):
+        for legacy_id in ('s1-fast', 's1-pro', 's1-lite', 's1-cpu'):
+            result = self.install(pool=legacy_id)
+            self.assertEqual(result.code(), 12, legacy_id)
+            self.assertIn('retired', result.summary)
+            self.assertEqual(self.calls, [])
+        source = pathlib.Path(self.tmp.name) / 'source'
+        (source / 'scripts/localnet').mkdir(parents=True)
+        (source / 'scripts/localnet/start.sh').touch()
+        with patch.dict(_os.environ, REAX_SOURCE_DIR=str(source)):
+            local = self.install(pool='s1-fast', mode='localnet', confirm_mainnet=False)
+        self.assertTrue(local.ok, local.summary)
+        # Non-retired pool install path remains intact for descriptors that still enable a pool.
+        next(p for p in self.release['pools'] if p['id'] == 's1-fast').pop('status', None)
         result = self.install(pool='s1-fast')
         self.assertTrue(result.ok, result.summary)
         compose = (self.home / 'compose.yml').read_text()

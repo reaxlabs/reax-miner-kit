@@ -79,7 +79,9 @@ class MammothTest(unittest.TestCase):
     @patch.object(io.sys, 'version_info', (3, 10, 12))
     def test_cc_fix_refuses_before_state_or_children(self):
         args = argparse.Namespace(home=str(self.home/'new'), mode='mainnet', pool='s1-pro', confirm_mainnet=True, cc_fix=True)
-        with patch.object(io, 'descriptor', return_value=D), patch.object(io, 'runner') as run:
+        active = copy.deepcopy(D)
+        next(p for p in active['pools'] if p['id'] == 's1-pro').pop('status', None)
+        with patch.object(io, 'descriptor', return_value=active), patch.object(io, 'runner') as run:
             result=io.install(args)
         self.assertEqual(result.code(),12)
         self.assertIn('unverified for mammoth',result.summary)
@@ -131,4 +133,5 @@ class MammothTest(unittest.TestCase):
         for key in ('s1_fast_runtime','s1_lite_runtime','s1_lite_runtime_jetson','s1_cpu_runtime'):
             self.assertEqual(D['images']['digests'][key],old['images']['digests'][key])
         for ident in ('s1-fast','s1-lite','s1-cpu'):
-            self.assertEqual(next(p for p in D['pools'] if p['id']==ident),next(p for p in old['pools'] if p['id']==ident))
+            cur = {k: v for k, v in next(p for p in D['pools'] if p['id']==ident).items() if k != 'status'}
+            self.assertEqual(cur, next(p for p in old['pools'] if p['id']==ident))

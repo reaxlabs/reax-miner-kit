@@ -87,7 +87,7 @@ class PolishTests(unittest.TestCase):
             result = diagnose(argparse.Namespace(home='/nonexistent', pool=selected, probe_ip=False),
                               host=fixture['host'], probe=lambda cmd, timeout: fixture['commands'].get(' '.join(cmd), {'returncode': 1, 'stdout': '', 'stderr': ''}))
             pro = next(p for p in result.data['eligible_pools'] if p['id'] == 's1-pro')
-            self.assertTrue(pro['enabled_at_launch'])
+            self.assertFalse(pro['enabled_at_launch'])
             self.assertEqual(any('s1-pro' in b['id'] for b in result.data['blockers']), selected == 's1-pro')
             if selected is None:
                 self.assertIn('listed for reference', pro['reasons'][0])

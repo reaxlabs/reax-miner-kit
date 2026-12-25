@@ -72,7 +72,11 @@ class DescriptorModelsTest(unittest.TestCase):
         self.assertEqual(by_id['s1-fast']['pot'], 's1-fast')
         self.assertEqual(by_id['s1-fast']['runtime']['port'], 8101)
         self.assertEqual(by_id['s1-fast']['runtime']['digest'], release['images']['digests']['s1_fast_runtime'])
-        self.assertEqual({e['status'] for e in by_id.values()}, {'live'})
+        self.assertEqual({e['status'] for e in by_id.values()}, {'retired'})
+        for entry in by_id.values():
+            ok, reason = models.availability(release, entry)
+            self.assertFalse(ok)
+            self.assertIn('retired', reason)
 
     def test_pool_status_and_pot_are_optional_catalog_fields(self):
         release = base_release()
@@ -281,14 +285,36 @@ class ModelsCommandTest(unittest.TestCase):
         rows = json.loads(self.call('models', '--json')[1])['data']['models']
         self.assertTrue(next(r for r in rows if r['id'] == 's1-cpu')['installed'])
 
-    def test_no_gpu_machine_is_told_what_fits(self):
+    def test_no_gpu_machine_does_not_get_recommended_retired_legacy_pools(self):
         rc, text = self.call('models', '--json', gpus=[], release=base_release())
+        self.assertEqual(rc, 0)
         result = json.loads(text)
         rows = {r['id']: r for r in result['data']['models']}
+        for legacy_id in ('s1-cpu', 's1-fast', 's1-lite', 's1-pro'):
+            self.assertNotIn(legacy_id, rows)
+        self.assertEqual(result['next'], [])
+        self.assertTrue(any('No live model fits this machine yet' in line for line in result['data']['text_lines']))
+        # With --all, retired legacy pools stay visible for reference and remain non-installable.
+        all_rows = {r['id']: r for r in json.loads(self.call('models', '--json', '--all', gpus=[], release=base_release())[1])['data']['models']}
+        self.assertEqual(all_rows['s1-cpu']['status'], 'retired')
+        self.assertFalse(all_rows['s1-cpu']['installable'])
+        # A live CPU model in a descriptor is still recommended when it fits.
+        active = base_release()
+        next(p for p in active['pools'] if p['id'] == 's1-cpu').pop('status', None)
+        result = json.loads(self.call('models', '--json', gpus=[], release=active)[1])
+        rows = {r['id']: r for r in result['data']['models']}
         self.assertTrue(rows['s1-cpu']['fits'])
-        self.assertFalse(rows['s1-fast']['fits'])
-        self.assertIn('no NVIDIA GPU', rows['s1-fast']['fit_reasons'][0])
         self.assertEqual(result['next'][0]['command'], 'reaxctl up --model s1-cpu')
+
+    def test_bundled_models_never_recommends_legacy_pools_on_gpu_hosts(self):
+        for gpus in ([], GPU_4090, GPU_PRO_6000):
+            with self.subTest(gpus=len(gpus)):
+                result = json.loads(self.call('models', '--json', gpus=gpus, release=base_release())[1])
+                ids = {r['id'] for r in result['data']['models']}
+                self.assertTrue(ids.isdisjoint({'s1-cpu', 's1-fast', 's1-lite', 's1-pro'}))
+                for step in result['next']:
+                    for legacy_id in ('s1-cpu', 's1-fast', 's1-lite', 's1-pro'):
+                        self.assertNotIn(legacy_id, step['command'])
 
 
 if __name__ == '__main__':

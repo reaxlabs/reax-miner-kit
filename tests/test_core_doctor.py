@@ -125,8 +125,14 @@ class DoctorTests(unittest.TestCase):
     def test_fast_pool_mining_ready_even_if_pro_disk_missing(self):
         fixture = json.loads((FIXTURES / 'core_4090.json').read_text())
         fixture['host']['disk_free_gb'] = 30
-        release = descriptor.load('/nonexistent')
+        release = copy.deepcopy(descriptor.load('/nonexistent'))
         release['status'].update(live=True, netuid=123)
         release['images']['public'] = True
-        result = diagnose(argparse.Namespace(home='/nonexistent', probe_ip=False), probe=lambda cmd, timeout: fixture['commands'].get(' '.join(cmd), {'returncode': 1, 'stdout': '', 'stderr': ''}), host=fixture['host'], release=release)
+        probe = lambda cmd, timeout: fixture['commands'].get(' '.join(cmd), {'returncode': 1, 'stdout': '', 'stderr': ''})
+        retired = diagnose(argparse.Namespace(home='/nonexistent', probe_ip=False), probe=probe, host=fixture['host'], release=release)
+        self.assertFalse(retired.data['real_mining_possible'])
+        self.assertIsNone(retired.data['recommended_pool'])
+        self.assertTrue(retired.data['rehearsal_capable'])
+        next(p for p in release['pools'] if p['id'] == 's1-fast').pop('status', None)
+        result = diagnose(argparse.Namespace(home='/nonexistent', probe_ip=False), probe=probe, host=fixture['host'], release=release)
         self.assertTrue(result.data['real_mining_possible'])
