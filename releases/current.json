@@ -1,14 +1,14 @@
 {
   "schema": "reax-release/1",
   "release_id": "1.2.0rc11.post8.22-pot1",
-  "updated": "2026-12-17",
+  "updated": "2026-12-25",
   "status": {
     "launch_status": "live",
     "live": true,
     "netuid": 92,
     "network": "finney",
     "testnet_netuid": null,
-    "notes": "Inference Mining v2 (Rules 1.2): five model pots are live at T0 (d3, karpo-31b, clef, blink-v03, torchcast-4b); other listed models are coming. Set up a pot model with reaxctl up --model <id> (kit 0.2.1 or newer). Legacy pools are unchanged; this release is not applied automatically. Kits before 0.2.1 keep their current release: update the kit to see pot models. The local-chain practice run needs REAX_SOURCE_DIR until the pot miner source is public.",
+    "notes": "The five Global model pots (d3, karpo-31b, clef, blink-v03, torchcast-4b) have been paused since 18 December 2026, 00:00 UTC, with no reopening date. In this file, model status \"live\" means the kit can install the model; it does not mean the Global pot is open. Check https://reax.co/mining/v2/ before renting or buying GPUs. The four legacy pools ended on 11 December 2026 at 14:00 UTC. Other listed models are not open yet. Pot models need kit 0.2.1 or newer: reaxctl up --model <id>. This release is not applied automatically. The local-chain practice run needs REAX_SOURCE_DIR until the pot miner source is public.",
     "chain": {
       "netuid": 92,
       "network": "finney",
@@ -44,7 +44,7 @@
       "s1_cpu_runtime": "sha256:61b8551f4c1700c2a8ce04bb24d32dc23b0a698bff09cc031089bd07d7c11f7d"
     },
     "public": true,
-    "note": "Miner: pot-aware, source f704451ba8cca738c693dde6a032d519bfae3015 (source not yet public). Global pots live at T0: d3, karpo-31b, clef, blink-v03, torchcast-4b. Other listed models stay coming. Legacy pool runtimes unchanged. The shared miner image changes when update apply is requested."
+    "note": "Miner: pot-aware, source f704451ba8cca738c693dde6a032d519bfae3015 (source not yet public). The Global pots d3, karpo-31b, clef, blink-v03 and torchcast-4b have been paused since 18 December 2026. The shared miner image changes when update apply is requested."
   },
   "source": {
     "git": "https://github.com/reaxlabs/reax-subnet",
@@ -254,6 +254,7 @@
       "name": "d3",
       "pot": "pot-d3",
       "status": "live",
+      "notes": "Global pot paused since 18 December 2026, no reopening date.",
       "weights": {
         "repo": "vllm-sr/d3",
         "revision": "62f07e54c6c3a5ff5f695107377edc43e1a86ea8",
@@ -314,6 +315,7 @@
       "name": "Karpo Decision 31B",
       "pot": "pot-karpo-31b",
       "status": "live",
+      "notes": "Global pot paused since 18 December 2026, no reopening date.",
       "weights": {
         "repo": "MachinePulseAI/karpo-decision-31B",
         "revision": "b8e6fd7463cea8662c556d6257955d7ef9c10d19",
@@ -369,6 +371,7 @@
       "name": "Clef 27B",
       "pot": "pot-clef",
       "status": "live",
+      "notes": "Global pot paused since 18 December 2026, no reopening date.",
       "weights": {
         "repo": "Cloudflare/clef",
         "revision": "171287b2571042abec9e7b99752aee58216b0ed0",
@@ -468,7 +471,7 @@
       "manifest_id": "77e5560245da0283",
       "commitment": "reax-s1/1:blink-v03:77e5560245da0283",
       "disk_gb": 23,
-      "notes": "Blackwell only (NVFP4)."
+      "notes": "Global pot paused since 18 December 2026, no reopening date. Blackwell only (NVFP4)."
     },
     {
       "id": "torchcast-4b",
@@ -519,7 +522,7 @@
       "manifest_id": "470f79a294ee1aed",
       "commitment": "reax-s1/1:torchcast-4b:470f79a294ee1aed",
       "disk_gb": 14,
-      "notes": "max concurrency 8 (c1+c8 PASS)."
+      "notes": "Global pot paused since 18 December 2026, no reopening date. max concurrency 8 (c1+c8 PASS)."
     },
     {
       "id": "kev-4b",
