@@ -408,6 +408,10 @@ def install(args):
             return Result('install', 'blocked', reason, exit_code=12, next=[{'command': 'reaxctl models', 'why': 'List the models you can mine now.'}])
         if not d['images'].get('public'):
             return Result('install', 'blocked', 'Release images are not yet marked available.', exit_code=12)
+    if mode != 'localnet' and pool.get('status') == 'retired':
+        from .models import availability, get
+        _, reason = availability(d, get(d, name))
+        return Result('install', 'blocked', reason, exit_code=12, next=[{'command': 'reaxctl models', 'why': 'List the models you can mine now.'}])
     if mode != 'localnet' and not pool_enabled(pool) and not (pool.get('dev_only') and mode == 'testnet'):
         return Result('install', 'blocked', 'This pool is not enabled.', exit_code=12)
     if getattr(args, 'cc_fix', False) and not (pool.get('runtime') or {}).get('cc_fix_env'):

@@ -230,7 +230,9 @@ class CloneTest(unittest.TestCase):
     def test_list_clones_the_kit_and_shows_models_without_installing(self):
         rc, out, err = sh('--list', '--repo', str(self.src), '--tag', self.TAG, '--dir', str(self.kit), env={'HOME': str(self.root), 'REAX_OFFLINE': '1'})
         self.assertEqual(rc, 0, err)
-        self.assertIn('s1-fast', out)
+        self.assertIn('d3', out)
+        self.assertNotIn('s1-fast', out)
+        self.assertNotIn('s1-cpu', out)
         self.assertIn('THIS MACHINE', out)
         self.assertIn('rerun with --model', out)
         self.assertFalse((self.root / '.reax-miner').exists())
@@ -245,7 +247,8 @@ class CloneTest(unittest.TestCase):
         rc, out, err = sh('--model', 'no-such-model', '--repo', str(self.src), '--tag', self.TAG, '--dir', str(self.kit), env={'HOME': str(self.root)})
         self.assertEqual(rc, 2)
         self.assertIn('unknown model', err)
-        self.assertIn('s1-fast', out)
+        self.assertIn('d3', out)
+        self.assertNotIn('s1-fast', out)
 
 
 if __name__ == '__main__':

@@ -12,8 +12,9 @@ from reaxlib.cmd_doctor import diagnose
 from kit_fixtures import fake_download
 
 BUNDLED = json.loads(descriptor.BUNDLED.read_text())
-LAUNCH = copy.deepcopy(BUNDLED)  # the bundled 1.2.0rc11.post7 descriptor: all four pools enabled
-for _pool in BUNDLED['pools']:  # the tests below exercise the development-pool rules, so mark lite/cpu as dev-only in their working copy
+LAUNCH = copy.deepcopy(BUNDLED)  # the bundled 1.2.0rc11.post8.22-pot1 descriptor: all four legacy pools retired
+for _pool in BUNDLED['pools']:  # the tests below exercise the active/development-pool rules in their working copy
+    _pool.pop('status', None)
     if _pool['id'] in ('s1-lite', 's1-cpu'):
         _pool.update(enabled_at_launch=False, dev_only=True)
 GOOD_CMDS = {
@@ -63,12 +64,13 @@ def with_pool(**changes):
 
 
 class DescriptorFieldTests(unittest.TestCase):
-    def test_bundled_enables_four_pools_with_subnet_manifests(self):
+    def test_bundled_retires_legacy_pools_with_subnet_manifests(self):
         descriptor.validate(copy.deepcopy(LAUNCH))
         by_id = {p['id']: p for p in LAUNCH['pools']}
         self.assertEqual(list(by_id), ['s1-fast', 's1-pro', 's1-lite', 's1-cpu'])
         for pool in by_id.values():
-            self.assertTrue(descriptor.pool_enabled(pool))
+            self.assertEqual(pool['status'], 'retired')
+            self.assertFalse(descriptor.pool_enabled(pool))
             self.assertNotIn('dev_only', pool)
         self.assertEqual(by_id['s1-lite']['commitment'], 'reax-s1/1:s1-lite:8c7297e14e5e89bf')
         self.assertEqual(by_id['s1-cpu']['commitment'], 'reax-s1/1:s1-cpu:f2c9981f0766f2a6')
@@ -282,6 +284,20 @@ class DoctorTieredTests(unittest.TestCase):
         self.assertIn('dev_pool_mainnet', [b['id'] for b in r.data['blockers']])
         r = doctor(host(), mode='mainnet')
         self.assertIsNone(r.data['recommended_pool'])
+
+    def test_bundled_doctor_never_recommends_retired_legacy_pools(self):
+        cmds = {k: {'returncode': 0, 'stdout': v, 'stderr': ''} for k, v in GOOD_CMDS.items()}
+        cmds['docker info --format {{json .}}'] = {'returncode': 0, 'stdout': json.dumps({'Runtimes': {'runc': {}, 'nvidia': {}}}), 'stderr': ''}
+        cmds['nvidia-container-cli --version'] = {'returncode': 0, 'stdout': '1.17', 'stderr': ''}
+        for smi in (None, 'RTX 3060, 12288, 580.95', 'RTX 4090, 24564, 580.95'):
+            c = dict(cmds)
+            if smi:
+                c[SMI] = {'returncode': 0, 'stdout': smi, 'stderr': ''}
+            with self.subTest(smi=smi), tempfile.TemporaryDirectory() as tmp:
+                args = argparse.Namespace(home=tmp, mode=None, pool=None, probe_ip=False)
+                r = diagnose(args, probe=lambda cmd, timeout: c.get(' '.join(cmd), {'returncode': 127, 'stdout': '', 'stderr': ''}), host=host(), release=copy.deepcopy(LAUNCH))
+                self.assertIsNone(r.data['recommended_pool'])
+                self.assertTrue(r.data['rehearsal_capable'])
 
 
 class RenderTests(unittest.TestCase):

@@ -81,6 +81,8 @@ def validate_pool_extras(pool):
 
 
 def pool_enabled(pool):
+    if pool.get('status') == 'retired':
+        return False
     runtime = pool.get('runtime') or {}
     return pool.get('enabled_at_launch', False) or (runtime.get('contract') == 'mammoth-reference/1' and runtime.get('enabled') is True)
 

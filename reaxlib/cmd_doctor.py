@@ -275,7 +275,9 @@ def diagnose(args, probe=None, host=None, release=None):
                          'dev_only': bool(pool.get('dev_only')), 'tier': pool.get('tier', 'gpu'),
                          'reasons': reasons if active or pool.get('dev_only') else ['Not the selected pool; listed for reference.']})
     recommended = next((i for i in ('s1-fast', 's1-lite', 's1-cpu')
-                        if fits.get(i) and not (mode == 'mainnet' and next(p for p in pools if p['id'] == i).get('dev_only'))), None)
+                        if fits.get(i)
+                        and next(p for p in pools if p['id'] == i).get('status') != 'retired'
+                        and not (mode == 'mainnet' and next(p for p in pools if p['id'] == i).get('dev_only'))), None)
     available = any(item['ok'] for item in eligible if item['id'] in {p['id'] for p in target})  # a no-GPU host must not look ready just because s1-cpu fits
     common_blockers = [item for item in blockers if not item['id'].startswith(('disk_', 'gpu_capacity_'))]
     launch_pools = {pool['id'] for pool in release['pools'] if descriptor.pool_enabled(pool)}

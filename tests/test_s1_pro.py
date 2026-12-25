@@ -47,7 +47,11 @@ class DescriptorTest(unittest.TestCase):
         self.assertEqual(value['release_id'], '1.2.0rc11.post8.22-pot1')
         pools = {p['id']: p for p in value['pools']}
         self.assertFalse(pools['s1-pro']['enabled_at_launch'])
-        self.assertTrue(descriptor.pool_enabled(pools['s1-pro']))
+        self.assertEqual(pools['s1-pro']['status'], 'retired')
+        self.assertFalse(descriptor.pool_enabled(pools['s1-pro']))
+        unretired = dict(pools['s1-pro'])
+        unretired.pop('status', None)
+        self.assertTrue(descriptor.pool_enabled(unretired))
         self.assertTrue(pools['s1-fast']['enabled_at_launch'])
         self.assertEqual(pools['s1-pro']['manifest_id'], '3f3558e583b0a1d6')
         self.assertEqual(pools['s1-pro']['commitment'], 'reax-s1/1:s1-pro:3f3558e583b0a1d6')

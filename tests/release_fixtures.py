@@ -8,6 +8,8 @@ from reaxlib import descriptor
 def registered_pending_release():
     """Registered Finney status with all real-network/source gates still closed."""
     value = json.loads(descriptor.BUNDLED.read_text())
+    for pool in value['pools']:
+        pool.pop('status', None)
     value['status'].update(
         launch_status='registered_starting_soon',
         live=False,
